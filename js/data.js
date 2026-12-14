@@ -1,0 +1,144 @@
+// Island Life — game data: items, critters, recipes, shop, villagers, daily tasks
+export const FRUITS = [
+  { id: 'peach', name: 'Sunpeach', col: '#ffa25c' }, { id: 'apple', name: 'Apple', col: '#e8463c' }, { id: 'pear', name: 'Pear', col: '#c9d45a' },
+  { id: 'cherry', name: 'Cherries', col: '#d9234a' }, { id: 'orange', name: 'Orange', col: '#ff9a1f' },
+];
+
+export const FISH = [
+  { id: 'mackerel', name: 'Horse mackerel', where: 'sea', size: 1, price: 150, w: 40, col: '#8fa9c4', q: 'It’s… a horse? No, a fish. Phew.' },
+  { id: 'seabass', name: 'Sea bass', where: 'sea', size: 3, price: 400, w: 30, col: '#6d7f99', q: 'A sea bass! Again! Classic.' },
+  { id: 'dab', name: 'Dab', where: 'sea', size: 2, price: 300, w: 18, col: '#b59a76', q: 'A dab! It’s very flat about it.' },
+  { id: 'puffer', name: 'Puffer fish', where: 'sea', size: 2, price: 250, w: 10, col: '#e8d27a', h: [18, 4], q: 'A puffer fish! Don’t take it personally.' },
+  { id: 'snapper', name: 'Red snapper', where: 'sea', size: 2, price: 3000, w: 4, col: '#e2503f', q: 'A red snapper! It looks a bit snappy.' },
+  { id: 'tuna', name: 'Tuna', where: 'sea', size: 4, price: 7000, w: 1.5, col: '#3c5a86', q: 'A TUNA! My arms are shaking!' },
+  { id: 'carp', name: 'Crucian carp', where: 'river', size: 1, price: 160, w: 35, col: '#a7a07a', q: 'A crucian carp! Crucial catch.' },
+  { id: 'dace', name: 'Dace', where: 'river', size: 2, price: 240, w: 25, col: '#9fb2b8', q: 'A dace! Face to face with a dace.' },
+  { id: 'chub', name: 'Pale chub', where: 'river', size: 1, price: 200, w: 20, col: '#c6cfd4', q: 'A pale chub! It could use some sun.' },
+  { id: 'trout', name: 'Rainbow trout', where: 'river', size: 2, price: 800, w: 7, col: '#d98fa0', h: [16, 9], q: 'A rainbow trout! Every colour, one fish.' },
+  { id: 'goldtrout', name: 'Golden trout', where: 'river', high: 1, size: 2, price: 15000, w: 3, col: '#f2c230', q: 'A GOLDEN TROUT! Up here in the highlands!' },
+  { id: 'tadpole', name: 'Tadpole', where: 'pond', size: 0, price: 100, w: 30, col: '#4b4f4a', q: 'A tadpole! Future frog, present wiggle.' },
+  { id: 'frog', name: 'Frog', where: 'pond', size: 1, price: 120, w: 28, col: '#5fae4a', q: 'A frog! It ribbits in approval.' },
+  { id: 'goldfish', name: 'Goldfish', where: 'pond', size: 0, price: 1300, w: 6, col: '#ff8b2a', q: 'A goldfish! Worth its weight in… well.' },
+  { id: 'blackbass', name: 'Black bass', where: 'pond', size: 3, price: 400, w: 22, col: '#3b4a3a', q: 'A black bass! Moody and magnificent.' },
+  { id: 'koi', name: 'Koi', where: 'pond', size: 2, price: 4000, w: 3, col: '#f4f1ea', h: [16, 9], q: 'A koi! So elegant I feel underdressed.' },
+];
+export const BUGS = [
+  { id: 'whitebfly', name: 'Cabbage white', type: 'fly', price: 160, w: 30, h: [4, 19], col: '#ffffff', near: 'flower', shape: 'bfly' },
+  { id: 'yellowbfly', name: 'Yellow butterfly', type: 'fly', price: 160, w: 25, h: [4, 19], col: '#ffe066', near: 'flower', shape: 'bfly' },
+  { id: 'peacock', name: 'Peacock butterfly', type: 'fly', price: 2500, w: 3, h: [4, 19], col: '#4a7bd9', near: 'flower', shape: 'bfly' },
+  { id: 'dragonfly', name: 'Dragonfly', type: 'fly', price: 230, w: 15, h: [8, 17], col: '#d94a3a', near: 'water', shape: 'dfly' },
+  { id: 'moth', name: 'Moth', type: 'fly', price: 130, w: 22, h: [19, 4], col: '#d8c9a8', near: 'any', shape: 'bfly' },
+  { id: 'firefly', name: 'Firefly', type: 'fly', price: 300, w: 22, h: [19, 4], col: '#f6ff7a', near: 'water', shape: 'glow' },
+  { id: 'ladybug', name: 'Ladybug', type: 'ground', price: 200, w: 15, h: [8, 17], col: '#e2392f', near: 'flower', shape: 'beetle' },
+  { id: 'cricket', name: 'Cricket', type: 'ground', price: 130, w: 22, h: [17, 8], col: '#6f8d3a', near: 'any', shape: 'hopper' },
+  { id: 'crab', name: 'Hermit crab', type: 'ground', price: 1000, w: 8, h: [19, 8], col: '#e98a6a', near: 'beach', shape: 'crab' },
+  { id: 'beetle', name: 'Rhino beetle', type: 'tree', price: 1350, w: 6, h: [23, 8], col: '#3a2a24', shape: 'beetle' },
+  { id: 'cicada', name: 'Robust cicada', type: 'tree', price: 250, w: 15, h: [8, 17], col: '#6b7a4a', shape: 'beetle' },
+  { id: 'stick', name: 'Walking stick', type: 'tree', price: 600, w: 6, h: [4, 19], col: '#8a7a4a', shape: 'stick' },
+];
+export const FOSSILS = [
+  { id: 'amber', name: 'Amber', price: 1200, col: '#e8a53a' }, { id: 'ammonite', name: 'Ammonite', price: 1100, col: '#c9b48e' },
+  { id: 'trilobite', name: 'Trilobite', price: 1300, col: '#9a8f80' }, { id: 'tooth', name: 'Shark tooth', price: 1000, col: '#efe6d2' },
+  { id: 'fern', name: 'Fern fossil', price: 1000, col: '#a5a58a' }, { id: 'egg', name: 'Fossil egg', price: 1500, col: '#d8cdb5' },
+];
+
+const svg = s => s;
+const ICON = {
+  branch: svg('<path d="M6 31 32 11" stroke="#8a5a34" stroke-width="5" stroke-linecap="round"/><path d="M19 22l6 8" stroke="#8a5a34" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="28" cy="31" rx="4" ry="2.4" fill="#6db85e"/>'),
+  wood: '<rect x="6" y="14" width="28" height="12" rx="6" fill="#b07a4a"/><ellipse cx="30" cy="20" rx="4" ry="6" fill="#e2c08e" stroke="#8a5a34" stroke-width="1.5"/>',
+  stone: '<path d="M8 28 12 15l10-5 9 6 2 12z" fill="#a6aeb2" stroke="#7d868a" stroke-width="2"/>',
+  iron: '<path d="M9 27 13 16l9-4 8 6 1 9z" fill="#7f8a96" stroke="#55606b" stroke-width="2"/><path d="M15 19l5-2" stroke="#d6dde4" stroke-width="2.5"/>',
+  clay: '<ellipse cx="20" cy="24" rx="13" ry="8" fill="#d98c5f"/><ellipse cx="17" cy="21" rx="5" ry="2" fill="#eaa77b"/>',
+  shell: '<path d="M20 8C8 12 6 26 12 31h16c6-5 4-19-8-23z" fill="#f7c6c0" stroke="#d99a92" stroke-width="2"/><path d="M20 10l-4 21M20 10v21M20 10l4 21" stroke="#d99a92" stroke-width="1.5"/>',
+  conch: '<path d="M10 28c-2-10 8-20 20-18-2 8-6 18-20 18z" fill="#f4b393" stroke="#d6866a" stroke-width="2"/><circle cx="25" cy="16" r="3" fill="#fff2e8"/>',
+  coconut: '<circle cx="20" cy="22" r="11" fill="#7a5232"/><circle cx="16" cy="19" r="1.6" fill="#3b2818"/><circle cx="22" cy="18" r="1.6" fill="#3b2818"/>',
+  tentkit: '<path d="M6 32 20 8l14 24z" fill="#5aa0d8"/><path d="M20 8l-3 24h6z" fill="#2f6e9e"/>',
+  rod: '<path d="M8 33 31 8" stroke="#8a5a34" stroke-width="3" stroke-linecap="round"/><path d="M31 8v18" stroke="#999" stroke-width="1"/><circle cx="31" cy="28" r="3" fill="#e2503f"/>',
+  net: '<path d="M8 33 22 19" stroke="#8a5a34" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="14" r="8" fill="#ffffff88" stroke="#7a8a96" stroke-width="2"/>',
+  axe: '<path d="M10 33 26 10" stroke="#8a5a34" stroke-width="3.5" stroke-linecap="round"/><path d="M22 8l9 4-5 8-7-5z" fill="#a6aeb2" stroke="#7d868a" stroke-width="1.5"/>',
+  shovel: '<path d="M11 32 26 13" stroke="#8a5a34" stroke-width="3.5" stroke-linecap="round"/><path d="M24 8l8 6-4 6-8-5z" fill="#a6aeb2" stroke="#7d868a" stroke-width="1.5"/>',
+  ladder: '<path d="M13 6v28M27 6v28" stroke="#b07a4a" stroke-width="3"/><path d="M13 12h14M13 20h14M13 28h14" stroke="#b07a4a" stroke-width="2.5"/>',
+  seed: c => `<path d="M10 14h20v18H10z" fill="#f3e2b8" stroke="#c9b07a" stroke-width="2"/><circle cx="20" cy="22" r="5" fill="${c}"/><path d="M20 16v-6" stroke="#5fae5a" stroke-width="2"/>`,
+  sapling: '<path d="M20 34V18" stroke="#8a5a34" stroke-width="3"/><circle cx="20" cy="14" r="8" fill="#5fae5a"/><ellipse cx="20" cy="34" rx="8" ry="2.5" fill="#a07850"/>',
+  bait: '<ellipse cx="20" cy="24" rx="12" ry="7" fill="#c9a874"/><circle cx="15" cy="23" r="2" fill="#8a6a44"/><circle cx="24" cy="25" r="2" fill="#8a6a44"/>',
+  chair: '<path d="M12 6v28M28 20v14M12 20h16" stroke="#b07a4a" stroke-width="3.5" stroke-linecap="round"/>',
+  table: '<path d="M6 16h28M10 16v16M30 16v16" stroke="#b07a4a" stroke-width="4" stroke-linecap="round"/>',
+  bench: '<path d="M5 20h30M8 20v12M32 20v12M5 13h30" stroke="#b07a4a" stroke-width="3.5" stroke-linecap="round"/>',
+  fence: '<path d="M8 10v24M20 8v26M32 10v24M5 16h30M5 26h30" stroke="#c49a6a" stroke-width="3" stroke-linecap="round"/>',
+  lantern: '<path d="M20 4v6" stroke="#55606b" stroke-width="2"/><rect x="13" y="10" width="14" height="18" rx="3" fill="#ffd34d" stroke="#8a5a34" stroke-width="2"/><path d="M14 33h12" stroke="#8a5a34" stroke-width="3"/>',
+  firepit: '<ellipse cx="20" cy="30" rx="14" ry="4" fill="#9aa3a8"/><path d="M20 10c6 6 7 12 0 18-7-6-6-12 0-18z" fill="#ff8a3d"/><path d="M20 17c3 3 3 7 0 10-3-3-3-7 0-10z" fill="#ffd34d"/>',
+  planter: '<path d="M9 22h22l-3 12H12z" fill="#d98c5f"/><circle cx="15" cy="16" r="4" fill="#ff8fa3"/><circle cx="25" cy="15" r="4" fill="#ffd34d"/><circle cx="20" cy="12" r="4" fill="#b48cff"/>',
+  fish: c => `<path d="M6 20c6-9 18-9 24 0-6 9-18 9-24 0z" fill="${c}" stroke="#0003" stroke-width="1.5"/><path d="M30 20l6-6v12z" fill="${c}"/><circle cx="12" cy="18" r="1.8" fill="#222"/>`,
+  bfly: c => `<path d="M20 20C12 8 4 12 8 20c-4 8 4 12 12 0zm0 0c8-12 16-8 12 0 4 8-4 12-12 0z" fill="${c}" stroke="#0004" stroke-width="1.2"/><path d="M20 12v16" stroke="#333" stroke-width="2"/>`,
+  dfly: c => `<path d="M20 8v26" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/><path d="M20 15 6 11v6zm0 0 14-4v6zm0 5-12 0 2 4zm0 0 12 0-2 4z" fill="#cfe9ff" stroke="#8ab" stroke-width="1"/>`,
+  glow: c => `<circle cx="20" cy="22" r="9" fill="${c}" opacity=".5"/><ellipse cx="20" cy="20" rx="4" ry="7" fill="#3a3a2a"/><circle cx="20" cy="25" r="3" fill="${c}"/>`,
+  beetle: c => `<ellipse cx="20" cy="22" rx="9" ry="11" fill="${c}" stroke="#0005" stroke-width="1.5"/><path d="M20 11v22" stroke="#0004" stroke-width="1.5"/><circle cx="20" cy="10" r="4" fill="#222"/><path d="M11 18l-5-3M11 25l-5 2M29 18l5-3M29 25l5 2" stroke="#222" stroke-width="1.5"/>`,
+  hopper: c => `<ellipse cx="20" cy="22" rx="12" ry="5" fill="${c}"/><path d="M14 22l-6 8M24 22l8 8M10 18l-5-8" stroke="${c}" stroke-width="2"/>`,
+  crab: c => `<path d="M10 24c0-10 20-10 20 0z" fill="#d8c2a0"/><circle cx="20" cy="26" r="7" fill="${c}"/><circle cx="9" cy="24" r="3.5" fill="${c}"/><circle cx="31" cy="24" r="3.5" fill="${c}"/>`,
+  stick: c => `<path d="M6 30 34 12" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M14 25l-3 8M22 20l-2 8M17 23l5 6" stroke="${c}" stroke-width="1.5"/>`,
+  fossil: c => `<path d="M8 30c0-14 10-22 24-20-2 14-10 22-24 20z" fill="${c}" stroke="#0003" stroke-width="2"/><path d="M14 24c4-6 8-8 12-9" stroke="#0003" stroke-width="2"/>`,
+  fruit: c => `<circle cx="20" cy="23" r="11" fill="${c}"/><path d="M20 12c4-6 9-4 9-4-3 5-9 4-9 4z" fill="#6db85e"/>`,
+  moneybag: '<path d="M12 16h16l4 16H8z" fill="#e8c46a" stroke="#b0903a" stroke-width="2"/><path d="M15 16c0-5 10-5 10 0" stroke="#b0903a" stroke-width="2" fill="none"/><text x="20" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#7a5a1a">$</text>',
+};
+
+export const ITEMS = {};
+const add = (id, o) => ITEMS[id] = Object.assign({ id, stack: 1, price: 0 }, o);
+add('branch', { name: 'Tree branch', price: 5, stack: 30, kind: 'mat', icon: ICON.branch });
+add('wood', { name: 'Wood', price: 60, stack: 30, kind: 'mat', icon: ICON.wood });
+add('stone', { name: 'Stone', price: 75, stack: 30, kind: 'mat', icon: ICON.stone });
+add('iron', { name: 'Iron nugget', price: 375, stack: 30, kind: 'mat', icon: ICON.iron });
+add('clay', { name: 'Clay', price: 100, stack: 30, kind: 'mat', icon: ICON.clay });
+add('shell', { name: 'Seashell', price: 20, stack: 30, kind: 'mat', icon: ICON.shell });
+add('conch', { name: 'Conch', price: 700, stack: 10, kind: 'mat', icon: ICON.conch });
+add('fruit', { name: 'Fruit', price: 100, stack: 10, kind: 'food', eat: 1, icon: ICON.fruit('#ffa25c') });
+add('coconut', { name: 'Coconut', price: 250, stack: 10, kind: 'food', eat: 1, icon: ICON.coconut });
+add('tentkit', { name: 'Tent kit', kind: 'special', place: 'tent', icon: ICON.tentkit });
+add('rod', { name: 'Fishing rod', price: 100, kind: 'tool', tool: 'rod', dur: 30, icon: ICON.rod });
+add('net', { name: 'Bug net', price: 100, kind: 'tool', tool: 'net', dur: 30, icon: ICON.net });
+add('axe', { name: 'Axe', price: 200, kind: 'tool', tool: 'axe', dur: 40, icon: ICON.axe });
+add('shovel', { name: 'Shovel', price: 200, kind: 'tool', tool: 'shovel', dur: 40, icon: ICON.shovel });
+add('ladder', { name: 'Ladder', price: 300, kind: 'tool', tool: 'ladder', icon: ICON.ladder });
+for (const [c, n] of [['#ff6b81', 'Red'], ['#ffd34d', 'Yellow'], ['#ffffff', 'White'], ['#b48cff', 'Purple']]) add('seed:' + n.toLowerCase(), { name: n + ' flower seeds', price: 20, stack: 10, kind: 'seed', place: 'flower', col: c, icon: ICON.seed(c) });
+add('sapling', { name: 'Fruit sapling', price: 100, stack: 10, kind: 'seed', place: 'sapling', icon: ICON.sapling });
+add('bait', { name: 'Fish bait', price: 50, stack: 10, kind: 'special', use: 'bait', icon: ICON.bait });
+for (const [id, n, p] of [['chair', 'Wooden chair', 240], ['table', 'Wooden table', 360], ['bench', 'Log bench', 330], ['fence', 'Wooden fence', 120], ['lantern', 'Lantern', 900], ['firepit', 'Fire pit', 500], ['planter', 'Flower planter', 400]])
+  add(id, { name: n, price: p, stack: id === 'fence' ? 10 : 1, kind: 'furn', place: 'furn', icon: ICON[id] });
+add('moneybag', { name: 'Bag of sand dollars', price: 0, kind: 'special', icon: ICON.moneybag });
+for (const f of FISH) add('fish:' + f.id, { name: f.name, price: f.price, kind: 'fish', ref: f, icon: ICON.fish(f.col) });
+for (const b of BUGS) add('bug:' + b.id, { name: b.name, price: b.price, kind: 'bug', ref: b, icon: ICON[b.shape](b.col) });
+for (const f of FOSSILS) add('fossil:' + f.id, { name: f.name, price: f.price, kind: 'fossil', ref: f, icon: ICON.fossil(f.col) });
+export function setFruit(fr) { ITEMS.fruit.name = fr.name; ITEMS.fruit.icon = ICON.fruit(fr.col); }
+
+export const RECIPES = [
+  { id: 'rod', needs: { branch: 5 }, tier: 0 }, { id: 'net', needs: { branch: 5 }, tier: 0 },
+  { id: 'axe', needs: { branch: 5, stone: 1 }, tier: 1 }, { id: 'shovel', needs: { branch: 3, stone: 2 }, tier: 1 },
+  { id: 'ladder', needs: { wood: 4, branch: 4 }, tier: 1 }, { id: 'bait', needs: { shell: 3 }, tier: 1 },
+  { id: 'chair', needs: { wood: 4 }, tier: 1 }, { id: 'table', needs: { wood: 6 }, tier: 1 }, { id: 'bench', needs: { wood: 5, branch: 2 }, tier: 1 },
+  { id: 'fence', needs: { wood: 2 }, makes: 3, tier: 1 }, { id: 'firepit', needs: { wood: 3, stone: 3 }, tier: 1 },
+  { id: 'lantern', needs: { wood: 2, iron: 2 }, tier: 1 }, { id: 'planter', needs: { clay: 3, stone: 1 }, tier: 1 },
+];
+export const SHOP = [
+  { id: 'seed:red', cost: 80 }, { id: 'seed:yellow', cost: 80 }, { id: 'seed:white', cost: 80 }, { id: 'seed:purple', cost: 80 },
+  { id: 'sapling', cost: 400 }, { id: 'bait', cost: 200 }, { id: 'rod', cost: 400 }, { id: 'net', cost: 400 }, { id: 'axe', cost: 800 }, { id: 'shovel', cost: 800 },
+  { id: 'up:pockets', cost: 3000, name: 'Bigger pockets', desc: '+10 pocket slots', once: 1 },
+  { id: 'up:cabin', cost: 9800, name: 'Cabin upgrade', desc: 'Turns your tent into a cosy cabin', once: 1 },
+];
+export const VILLAGERS = [
+  { id: 'bramble', name: 'Bramble', species: 'hedgehog', col: '#9b7a5a', belly: '#f1dcc0', tag: '#8a6a4a', pitch: 0.8, likes: ['fruit', 'coconut', 'fossil'], spot: [-9, -6],
+    hi: ['Oh. It’s you. …I mean, hello! Nice to see you.', 'Don’t tell anyone, but I’ve started talking to the trees.', 'My spines are extra pointy today. It’s a good sign.'],
+    chat: ['I found a stone shaped like a potato. Best day of my week.', 'Do you ever just sit and listen to the river? Me neither. Starting tomorrow.', 'If you dig near the cracks in the ground, you might find old bones. Ancient ones!'] },
+  { id: 'pip', name: 'Pip', species: 'duck', col: '#f6f1e6', belly: '#ffffff', tag: '#e0a020', pitch: 1.45, likes: ['fish', 'bait'], spot: [9, -7],
+    hi: ['Quack-hello! Isn’t the water lovely today?', 'Pip pip! Fancy seeing you here!', 'I just did forty laps of the pond. I’m soaked and thrilled.'],
+    chat: ['Fish get hungry for bait. Toss some in and see what swims up!', 'The rare fish like quiet hours. Early mornings, late evenings…', 'I saw a golden glint up the river once. Way, way up!'] },
+  { id: 'clove', name: 'Clove', species: 'deer', col: '#c98a52', belly: '#f6e3c8', tag: '#b0603a', pitch: 1.15, likes: ['bug', 'seed', 'conch'], spot: [0, -12],
+    hi: ['Oh, hi! I was just counting butterflies. I lost count. Twice.', 'The flowers here are so friendly.', 'Good to see you! Have you climbed the cliffs yet?'],
+    chat: ['Bugs scare easily. If you tiptoe instead of running, they won’t fly off.', 'A ladder would get you up any cliff. Maple has notes on making one.', 'I want to plant flowers everywhere. Everywhere!'] },
+];
+export const TASKS = [
+  { k: 'fish', n: [2, 4], t: n => `Catch ${n} fish`, rw: 300 }, { k: 'bug', n: [2, 3], t: n => `Catch ${n} bugs`, rw: 300 },
+  { k: 'shake', n: [4, 6], t: n => `Shake ${n} trees`, rw: 150 }, { k: 'sell', n: [800, 2000], t: n => `Sell ${n.toLocaleString()} sand dollars of stuff`, rw: 400, round: 100 },
+  { k: 'craft', n: [1, 2], t: n => `Craft ${n} item${n > 1 ? 's' : ''}`, rw: 300 }, { k: 'dig', n: [1, 3], t: n => `Dig up ${n} buried thing${n > 1 ? 's' : ''}`, rw: 300 },
+  { k: 'rock', n: [3, 6], t: n => `Hit rocks ${n} times`, rw: 250 }, { k: 'gift', n: [1, 1], t: () => 'Give a neighbour a gift', rw: 300 },
+  { k: 'chat', n: [2, 3], t: n => `Chat with ${n} neighbours`, rw: 200 }, { k: 'shell', n: [4, 6], t: n => `Collect ${n} shells`, rw: 200 },
+  { k: 'plant', n: [1, 2], t: n => `Plant ${n} thing${n > 1 ? 's' : ''}`, rw: 300 }, { k: 'chop', n: [3, 6], t: n => `Chop ${n} wood`, rw: 250 },
+];

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Island Life</title>
-<meta name="claude:search" content="Island Life is a cosy 3D island life game for the browser, built with Three.js. Pick a randomly generated island with cliffs, a river, waterfalls and ponds, then arrive by boat, meet Maple the otter, pitch a tent, craft tools, fish, catch bugs, dig fossils, decorate, plant flowers and befriend neighbours. It looks like a bright low-poly island on a rolling curved horizon with soft rounded menus, in the spirit of life-sim games like Animal Crossing.">
+<meta name="claude:search" content="Island Life is a cosy 3D island life game for the browser, built with Three.js. Pick a randomly generated island with grid-aligned cliffs, a river, waterfalls and ponds, with real-time seasons and events like Toy Day, fireworks and fishing tourneys, then arrive by boat, meet Maple the otter, pitch a tent, craft tools, fish, catch bugs, dig fossils, decorate, plant flowers and befriend neighbours. It looks like a bright low-poly island on a rolling curved horizon with soft rounded menus, in the spirit of life-sim games like Animal Crossing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -39,6 +39,10 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .chips span{background:#f3e8cc;border-radius:12px;padding:3px 10px;font-size:14px}
 #pick label{display:block;font-weight:600;font-size:15px}
+.hemi{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;font-size:14px;color:var(--soft)}
+.hemi button{min-height:36px;padding:2px 12px;border-radius:18px;background:#f3e8cc;font-weight:500;color:var(--ink)}
+.hemi button.on{background:var(--leaf);color:#fff}
+#con{bottom:calc(52px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:6px 16px;border-radius:18px;font-weight:600;white-space:nowrap}
 #pick input{display:block;width:100%;margin-top:4px;min-height:46px;border-radius:16px;border:2px solid #e4d6b4;padding:6px 14px;font:inherit;font-size:18px;color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text}
 #pick .row{display:flex;gap:10px;margin-top:14px}
 #pick .row .big{flex:1;min-width:0;padding:10px 12px;font-size:17px}
@@ -55,6 +59,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   <h2>Choose your island</h2><p>Every island is different. Pick one you love.</p>
   <canvas id="pickMap" width="560" height="560" aria-label="Map of this island"></canvas>
   <div id="pickStats" class="chips"></div>
+  <div id="hemi" class="hemi" role="group" aria-label="Hemisphere"><span>Seasons follow the</span><button data-h="N" class="on">Northern</button><button data-h="S">Southern</button><span>hemisphere</span></div>
   <label for="pickName">Island name<input id="pickName" maxlength="18" autocomplete="off"></label>
   <div class="row"><button class="big" id="rerollBtn">Another island</button><button class="big go" id="liveBtn">Live here</button></div>
 </div></div>
@@ -101,6 +106,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #toast.on{transform:translate(-50%,0)}
 </style>
 <div id="hud" hidden>
+  <div id="con" hidden></div>
   <div id="note" hidden><small>Maple asked…</small><span id="ntext"></span></div>
   <div id="clock" class="pill"><b><span id="wx"></span><span id="ctime">--:--</span></b><span id="cdate"></span></div>
   <div id="money" class="pill"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#f1e3c2" stroke="#c9b07a" stroke-width="1.5"/><path d="M10 5v3M6 9l3 1M14 9l-3 1M7.5 14l2-3M12.5 14l-2-3" stroke="#c9b07a" stroke-width="1.2" stroke-linecap="round"/></svg><span id="mval">0</span></div>

@@ -7,35 +7,42 @@ export const FRUITS = [
 export const FISH = [
   { id: 'mackerel', name: 'Horse mackerel', where: 'sea', size: 1, price: 150, w: 40, col: '#8fa9c4', q: 'It’s… a horse? No, a fish. Phew.' },
   { id: 'seabass', name: 'Sea bass', where: 'sea', size: 3, price: 400, w: 30, col: '#6d7f99', q: 'A sea bass! Again! Classic.' },
-  { id: 'dab', name: 'Dab', where: 'sea', size: 2, price: 300, w: 18, col: '#b59a76', q: 'A dab! It’s very flat about it.' },
-  { id: 'puffer', name: 'Puffer fish', where: 'sea', size: 2, price: 250, w: 10, col: '#e8d27a', h: [18, 4], q: 'A puffer fish! Don’t take it personally.' },
+  { id: 'dab', s: ['winter','spring','autumn'], name: 'Dab', where: 'sea', size: 2, price: 300, w: 18, col: '#b59a76', q: 'A dab! It’s very flat about it.' },
+  { id: 'puffer', s: ['winter','summer'], name: 'Puffer fish', where: 'sea', size: 2, price: 250, w: 10, col: '#e8d27a', h: [18, 4], q: 'A puffer fish! Don’t take it personally.' },
   { id: 'snapper', name: 'Red snapper', where: 'sea', size: 2, price: 3000, w: 4, col: '#e2503f', q: 'A red snapper! It looks a bit snappy.' },
-  { id: 'tuna', name: 'Tuna', where: 'sea', size: 4, price: 7000, w: 1.5, col: '#3c5a86', q: 'A TUNA! My arms are shaking!' },
+  { id: 'tuna', s: ['winter','autumn'], name: 'Tuna', where: 'sea', size: 4, price: 7000, w: 1.5, col: '#3c5a86', q: 'A TUNA! My arms are shaking!' },
   { id: 'carp', name: 'Crucian carp', where: 'river', size: 1, price: 160, w: 35, col: '#a7a07a', q: 'A crucian carp! Crucial catch.' },
   { id: 'dace', name: 'Dace', where: 'river', size: 2, price: 240, w: 25, col: '#9fb2b8', q: 'A dace! Face to face with a dace.' },
   { id: 'chub', name: 'Pale chub', where: 'river', size: 1, price: 200, w: 20, col: '#c6cfd4', q: 'A pale chub! It could use some sun.' },
-  { id: 'trout', name: 'Rainbow trout', where: 'river', size: 2, price: 800, w: 7, col: '#d98fa0', h: [16, 9], q: 'A rainbow trout! Every colour, one fish.' },
+  { id: 'trout', s: ['spring','autumn','winter'], name: 'Rainbow trout', where: 'river', size: 2, price: 800, w: 7, col: '#d98fa0', h: [16, 9], q: 'A rainbow trout! Every colour, one fish.' },
   { id: 'goldtrout', name: 'Golden trout', where: 'river', high: 1, size: 2, price: 15000, w: 3, col: '#f2c230', q: 'A GOLDEN TROUT! Up here in the highlands!' },
-  { id: 'tadpole', name: 'Tadpole', where: 'pond', size: 0, price: 100, w: 30, col: '#4b4f4a', q: 'A tadpole! Future frog, present wiggle.' },
-  { id: 'frog', name: 'Frog', where: 'pond', size: 1, price: 120, w: 28, col: '#5fae4a', q: 'A frog! It ribbits in approval.' },
+  { id: 'salmon', name: 'Salmon', where: 'river', s: ['autumn'], size: 3, price: 700, w: 12, col: '#d87f6a', q: 'A salmon! It swam a long way to meet me.' },
+  { id: 'tadpole', s: ['spring','summer'], name: 'Tadpole', where: 'pond', size: 0, price: 100, w: 30, col: '#4b4f4a', q: 'A tadpole! Future frog, present wiggle.' },
+  { id: 'frog', s: ['spring','summer'], name: 'Frog', where: 'pond', size: 1, price: 120, w: 28, col: '#5fae4a', q: 'A frog! It ribbits in approval.' },
   { id: 'goldfish', name: 'Goldfish', where: 'pond', size: 0, price: 1300, w: 6, col: '#ff8b2a', q: 'A goldfish! Worth its weight in… well.' },
   { id: 'blackbass', name: 'Black bass', where: 'pond', size: 3, price: 400, w: 22, col: '#3b4a3a', q: 'A black bass! Moody and magnificent.' },
   { id: 'koi', name: 'Koi', where: 'pond', size: 2, price: 4000, w: 3, col: '#f4f1ea', h: [16, 9], q: 'A koi! So elegant I feel underdressed.' },
 ];
 export const BUGS = [
-  { id: 'whitebfly', name: 'Cabbage white', type: 'fly', price: 160, w: 30, h: [4, 19], col: '#ffffff', near: 'flower', shape: 'bfly' },
-  { id: 'yellowbfly', name: 'Yellow butterfly', type: 'fly', price: 160, w: 25, h: [4, 19], col: '#ffe066', near: 'flower', shape: 'bfly' },
-  { id: 'peacock', name: 'Peacock butterfly', type: 'fly', price: 2500, w: 3, h: [4, 19], col: '#4a7bd9', near: 'flower', shape: 'bfly' },
-  { id: 'dragonfly', name: 'Dragonfly', type: 'fly', price: 230, w: 15, h: [8, 17], col: '#d94a3a', near: 'water', shape: 'dfly' },
+  { id: 'whitebfly', s: ['spring','summer','autumn'], name: 'Cabbage white', type: 'fly', price: 160, w: 30, h: [4, 19], col: '#ffffff', near: 'flower', shape: 'bfly' },
+  { id: 'yellowbfly', s: ['spring','summer'], name: 'Yellow butterfly', type: 'fly', price: 160, w: 25, h: [4, 19], col: '#ffe066', near: 'flower', shape: 'bfly' },
+  { id: 'peacock', s: ['spring'], name: 'Peacock butterfly', type: 'fly', price: 2500, w: 3, h: [4, 19], col: '#4a7bd9', near: 'flower', shape: 'bfly' },
+  { id: 'dragonfly', s: ['summer','autumn'], name: 'Dragonfly', type: 'fly', price: 230, w: 15, h: [8, 17], col: '#d94a3a', near: 'water', shape: 'dfly' },
   { id: 'moth', name: 'Moth', type: 'fly', price: 130, w: 22, h: [19, 4], col: '#d8c9a8', near: 'any', shape: 'bfly' },
-  { id: 'firefly', name: 'Firefly', type: 'fly', price: 300, w: 22, h: [19, 4], col: '#f6ff7a', near: 'water', shape: 'glow' },
-  { id: 'ladybug', name: 'Ladybug', type: 'ground', price: 200, w: 15, h: [8, 17], col: '#e2392f', near: 'flower', shape: 'beetle' },
-  { id: 'cricket', name: 'Cricket', type: 'ground', price: 130, w: 22, h: [17, 8], col: '#6f8d3a', near: 'any', shape: 'hopper' },
+  { id: 'firefly', s: ['spring','summer'], name: 'Firefly', type: 'fly', price: 300, w: 22, h: [19, 4], col: '#f6ff7a', near: 'water', shape: 'glow' },
+  { id: 'ladybug', s: ['spring','autumn'], name: 'Ladybug', type: 'ground', price: 200, w: 15, h: [8, 17], col: '#e2392f', near: 'flower', shape: 'beetle' },
+  { id: 'cricket', s: ['summer','autumn'], name: 'Cricket', type: 'ground', price: 130, w: 22, h: [17, 8], col: '#6f8d3a', near: 'any', shape: 'hopper' },
   { id: 'crab', name: 'Hermit crab', type: 'ground', price: 1000, w: 8, h: [19, 8], col: '#e98a6a', near: 'beach', shape: 'crab' },
-  { id: 'beetle', name: 'Rhino beetle', type: 'tree', price: 1350, w: 6, h: [23, 8], col: '#3a2a24', shape: 'beetle' },
-  { id: 'cicada', name: 'Robust cicada', type: 'tree', price: 250, w: 15, h: [8, 17], col: '#6b7a4a', shape: 'beetle' },
-  { id: 'stick', name: 'Walking stick', type: 'tree', price: 600, w: 6, h: [4, 19], col: '#8a7a4a', shape: 'stick' },
+  { id: 'pillbug', s: ['winter', 'spring', 'autumn'], name: 'Pill bug', type: 'ground', price: 250, w: 18, h: [0, 24], col: '#6b6f78', near: 'any', shape: 'beetle' },
+  { id: 'snowbunting', s: ['winter'], name: 'Winter moth', type: 'fly', price: 400, w: 10, h: [6, 20], col: '#e9e2d2', near: 'any', shape: 'bfly' },
+  // Seasonal collectibles that float about and are caught with the net (not logged as bugs)
+  { id: 'petal', collect: 'petal', s: ['spring'], name: 'Cherry blossom petal', type: 'fly', price: 0, w: 40, h: [5, 19], col: '#f6b7cf', near: 'any', shape: 'petal' },
+  { id: 'flake', collect: 'snowflake', s: ['winter'], name: 'Snowflake', type: 'fly', price: 0, w: 40, h: [0, 24], col: '#eaf6ff', near: 'any', shape: 'flake' },
+  { id: 'beetle', s: ['summer'], name: 'Rhino beetle', type: 'tree', price: 1350, w: 6, h: [23, 8], col: '#3a2a24', shape: 'beetle' },
+  { id: 'cicada', s: ['summer'], name: 'Robust cicada', type: 'tree', price: 250, w: 15, h: [8, 17], col: '#6b7a4a', shape: 'beetle' },
+  { id: 'stick', s: ['summer','autumn'], name: 'Walking stick', type: 'tree', price: 600, w: 6, h: [4, 19], col: '#8a7a4a', shape: 'stick' },
 ];
+export const LOGBUGS = () => BUGS.filter(b => !b.collect);
 export const FOSSILS = [
   { id: 'amber', name: 'Amber', price: 1200, col: '#e8a53a' }, { id: 'ammonite', name: 'Ammonite', price: 1100, col: '#c9b48e' },
   { id: 'trilobite', name: 'Trilobite', price: 1300, col: '#9a8f80' }, { id: 'tooth', name: 'Shark tooth', price: 1000, col: '#efe6d2' },
@@ -78,6 +85,20 @@ const ICON = {
   stick: c => `<path d="M6 30 34 12" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M14 25l-3 8M22 20l-2 8M17 23l5 6" stroke="${c}" stroke-width="1.5"/>`,
   fossil: c => `<path d="M8 30c0-14 10-22 24-20-2 14-10 22-24 20z" fill="${c}" stroke="#0003" stroke-width="2"/><path d="M14 24c4-6 8-8 12-9" stroke="#0003" stroke-width="2"/>`,
   fruit: c => `<circle cx="20" cy="23" r="11" fill="${c}"/><path d="M20 12c4-6 9-4 9-4-3 5-9 4-9 4z" fill="#6db85e"/>`,
+  petal: c => `<path d="M20 8c8 6 9 16 0 24-9-8-8-18 0-24z" fill="${c}" stroke="#e48aa9" stroke-width="1.5"/><path d="M20 12v16" stroke="#e48aa9" stroke-width="1.2"/>`,
+  flake: c => `<g stroke="#8ec9ee" stroke-width="2.4" stroke-linecap="round"><path d="M20 6v28M8 13l24 14M8 27l24-14"/><path d="M16 9l4 3 4-3M16 31l4-3 4 3"/></g>`,
+  leaf: '<path d="M20 6l3 7 7-2-3 7 6 3-7 3 2 7-8-4-8 4 2-7-7-3 6-3-3-7 7 2z" fill="#e2702f" stroke="#b9541f" stroke-width="1.2"/><path d="M20 20v14" stroke="#8a4a1a" stroke-width="2"/>',
+  summershell: '<path d="M8 28c0-12 24-12 24 0z" fill="#ffd27a" stroke="#e0a440" stroke-width="2"/><path d="M12 28l4-10M20 28V16M28 28l-4-10" stroke="#e0a440" stroke-width="1.5"/>',
+  blossomlamp: '<path d="M20 22v12" stroke="#8a5a34" stroke-width="3"/><circle cx="20" cy="15" r="9" fill="#f6b7cf"/><circle cx="20" cy="15" r="4" fill="#fff3f8"/>',
+  icelamp: '<rect x="12" y="8" width="16" height="22" rx="4" fill="#bfe6fb" stroke="#7ab8dc" stroke-width="2"/><path d="M14 34h12" stroke="#7ab8dc" stroke-width="3"/>',
+  snowman: '<circle cx="20" cy="27" r="9" fill="#fff" stroke="#c8d8e2" stroke-width="2"/><circle cx="20" cy="13" r="6" fill="#fff" stroke="#c8d8e2" stroke-width="2"/><path d="M20 13l6 1" stroke="#f08a30" stroke-width="2.5"/>',
+  leafpile: '<path d="M6 32c2-10 26-10 28 0z" fill="#e2702f"/><path d="M12 28l3-4 3 4M22 26l3-4 3 4" fill="#f0a33a"/>',
+  shelllamp: '<path d="M20 22v12" stroke="#8a5a34" stroke-width="3"/><path d="M8 22c0-14 24-14 24 0z" fill="#ffd27a" stroke="#e0a440" stroke-width="2"/>',
+  trophy: '<path d="M12 8h16v8a8 8 0 0 1-16 0z" fill="#f2c230" stroke="#c99a10" stroke-width="2"/><path d="M20 24v6M13 32h14" stroke="#c99a10" stroke-width="3"/><path d="M12 10H7c0 5 3 7 5 7M28 10h5c0 5-3 7-5 7" fill="none" stroke="#c99a10" stroke-width="2"/>',
+  present: '<rect x="8" y="16" width="24" height="18" rx="2" fill="#e2503f"/><rect x="6" y="12" width="28" height="6" rx="2" fill="#f06a58"/><path d="M20 12v22" stroke="#ffd34d" stroke-width="4"/><path d="M20 12c-6-8-12-2-6 0m6 0c6-8 12-2 6 0" stroke="#ffd34d" stroke-width="3" fill="none"/>',
+  candy: '<circle cx="20" cy="20" r="8" fill="#ff8fa3"/><path d="M20 12c3 4 3 12 0 16" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M12 20 5 15v10zM28 20l7-5v10z" fill="#ffb6c6"/>',
+  egg: '<ellipse cx="20" cy="21" rx="10" ry="13" fill="#bfe3ff" stroke="#7fb8e0" stroke-width="2"/><path d="M11 18c6 3 12-3 18 0M11 25c6 3 12-3 18 0" stroke="#ff9fbf" stroke-width="2.5" fill="none"/>',
+  starfrag: '<path d="M20 5l4 10 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="#ffe27a" stroke="#e8b830" stroke-width="1.5"/>',
   moneybag: '<path d="M12 16h16l4 16H8z" fill="#e8c46a" stroke="#b0903a" stroke-width="2"/><path d="M15 16c0-5 10-5 10 0" stroke="#b0903a" stroke-width="2" fill="none"/><text x="20" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#7a5a1a">$</text>',
 };
 
@@ -104,6 +125,12 @@ add('bait', { name: 'Fish bait', price: 50, stack: 10, kind: 'special', use: 'ba
 for (const [id, n, p] of [['chair', 'Wooden chair', 240], ['table', 'Wooden table', 360], ['bench', 'Log bench', 330], ['fence', 'Wooden fence', 120], ['lantern', 'Lantern', 900], ['firepit', 'Fire pit', 500], ['planter', 'Flower planter', 400]])
   add(id, { name: n, price: p, stack: id === 'fence' ? 10 : 1, kind: 'furn', place: 'furn', icon: ICON[id] });
 add('moneybag', { name: 'Bag of sand dollars', price: 0, kind: 'special', icon: ICON.moneybag });
+for (const [id, n, p] of [['petal', 'Cherry blossom petal', 100], ['snowflake', 'Snowflake', 100], ['leaf', 'Maple leaf', 60], ['summershell', 'Summer shell', 120], ['egg', 'Bunny egg', 50], ['starfrag', 'Star fragment', 500]])
+  add(id, { name: n, price: p, stack: 30, kind: 'mat', icon: ICON[id] });
+for (const [id, n, p] of [['blossomlamp', 'Blossom lamp', 1200], ['icelamp', 'Ice lantern', 1400], ['snowman', 'Snowman', 800], ['leafpile', 'Leaf pile', 500], ['shelllamp', 'Shell lamp', 900], ['trophy', 'Golden trophy', 3000]])
+  add(id, { name: n, price: p, kind: 'furn', place: 'furn', icon: ICON[id] });
+add('present', { name: 'Wrapped present', kind: 'special', use: 'open', icon: ICON.present });
+add('candy', { name: 'Candy', price: 30, stack: 30, kind: 'food', eat: 1, icon: ICON.candy });
 for (const f of FISH) add('fish:' + f.id, { name: f.name, price: f.price, kind: 'fish', ref: f, icon: ICON.fish(f.col) });
 for (const b of BUGS) add('bug:' + b.id, { name: b.name, price: b.price, kind: 'bug', ref: b, icon: ICON[b.shape](b.col) });
 for (const f of FOSSILS) add('fossil:' + f.id, { name: f.name, price: f.price, kind: 'fossil', ref: f, icon: ICON.fossil(f.col) });
@@ -116,6 +143,9 @@ export const RECIPES = [
   { id: 'chair', needs: { wood: 4 }, tier: 1 }, { id: 'table', needs: { wood: 6 }, tier: 1 }, { id: 'bench', needs: { wood: 5, branch: 2 }, tier: 1 },
   { id: 'fence', needs: { wood: 2 }, makes: 3, tier: 1 }, { id: 'firepit', needs: { wood: 3, stone: 3 }, tier: 1 },
   { id: 'lantern', needs: { wood: 2, iron: 2 }, tier: 1 }, { id: 'planter', needs: { clay: 3, stone: 1 }, tier: 1 },
+  // seasonal: learned the first time you pick up the seasonal material
+  { id: 'blossomlamp', needs: { petal: 4, wood: 2 }, from: 'petal' }, { id: 'snowman', needs: { snowflake: 2, branch: 2 }, from: 'snowflake' }, { id: 'icelamp', needs: { snowflake: 3, iron: 1 }, from: 'snowflake' },
+  { id: 'leafpile', needs: { leaf: 6 }, from: 'leaf' }, { id: 'shelllamp', needs: { summershell: 3, shell: 2 }, from: 'summershell' },
 ];
 export const SHOP = [
   { id: 'seed:red', cost: 80 }, { id: 'seed:yellow', cost: 80 }, { id: 'seed:white', cost: 80 }, { id: 'seed:purple', cost: 80 },

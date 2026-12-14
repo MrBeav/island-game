@@ -1,7 +1,8 @@
 // Island Life — game: state, world population, interactions, tools, critters, UI panels, story and main loop
-import { bend, THREE, $, isTouch, clamp, mulberry, hash, pick, dayNum, hourNow, inHours, lerpAng, esc, renderer, scene, camera, hemi, sun, U, M, MT, B, mesh, disposeGeo, tween, wait, ease, updTweens, initAudio, setSound, setRain, sfx, snd, toast, D, say, advance, updDlg, keys, joy } from './core.js';
-import { genIsland, buildIsland, drawMap, BASE } from './island.js';
-import { ITEMS, FISH, BUGS, FOSSILS, RECIPES, SHOP, VILLAGERS, TASKS, setFruit } from './data.js';
+import { now, seasonOf, bend, THREE, $, isTouch, clamp, mulberry, hash, pick, dayNum, hourNow, inHours, lerpAng, esc, renderer, scene, camera, hemi, sun, U, M, MT, B, mesh, disposeGeo, tween, wait, ease, updTweens, initAudio, setSound, setRain, sfx, snd, toast, D, say, advance, updDlg, keys, joy } from './core.js';
+import { genIsland, buildIsland, drawMap, BASE, setSeasonPalette } from './island.js';
+import { eventsOn } from './events.js';
+import { LOGBUGS, ITEMS, FISH, BUGS, FOSSILS, RECIPES, SHOP, VILLAGERS, TASKS, setFruit } from './data.js';
 import * as MD from './models.js';
 
 const SAVE_KEY = 'islandlife.save.v3';
@@ -12,8 +13,9 @@ const S = { ARRIVE: 0, FOLLOW: 1, BRANCH: 2, TENT: 3, SHELL: 4, REST: 5, CRAFT: 
 const R2 = (a, b) => a + (b - a) * Math.random();
 const nofc = o => { o.traverse(c => c.frustumCulled = false); return o; };
 
-let I = null, world = null, G = null;
-function fresh(seed) { return { v: 3, seed, island: '', name: '', state: 0, money: 0, inv: [], slots: 20, tent: null, cabin: false, px: 0, pz: 0, trees: {}, rocks: {}, shellDay: -1, shells: [], stoneDay: -1, stones: [], digDay: -1, digs: [], drops: [], furn: [], plants: [], plantSeq: 0, log: {}, recipes: [], tool: null, tasksDay: -1, tasks: [], vill: {}, villOn: false, bought: {}, flags: {}, sound: snd.on, firstDay: dayNum() }; }
+let I = null, world = null, G = null, season = 'summer', pickHemi = 'N', EV = [];
+const ev = id => EV.some(e => e.id === id);
+function fresh(seed) { return { v: 3, seed, hemi: 'N', island: '', name: '', state: 0, money: 0, inv: [], slots: 20, tent: null, cabin: false, px: 0, pz: 0, trees: {}, rocks: {}, shellDay: -1, shells: [], stoneDay: -1, stones: [], digDay: -1, digs: [], drops: [], furn: [], plants: [], plantSeq: 0, log: {}, recipes: [], tool: null, tasksDay: -1, tasks: [], vill: {}, villOn: false, bought: {}, flags: {}, sound: snd.on, firstDay: dayNum() }; }
 
 /* ======================= world ======================= */
 let trees = [], rocks = [], pickups = [], digSpots = [], furnObjs = [], plantObjs = [], cols = [], flowerPts = [], npcs = [], shadows = [], bugs = [], foam = [], flames = [];
@@ -29,14 +31,14 @@ const addW = (o, x, y, z) => { if (x !== undefined) o.position.set(x, y, z); wor
 function buildWorld() {
   if (world) { scene.remove(world); disposeGeo(world); }
   world = new THREE.Group(); scene.add(world);
-  trees = []; rocks = []; pickups = []; digSpots = []; furnObjs = []; plantObjs = []; cols = []; flowerPts = []; npcs = []; shadows = []; bugs = []; foam = []; flames = []; homeObj = null; maple = null; F.st = 'idle';
+  decor = { tree: null, pumpkins: [] }; trees = []; rocks = []; pickups = []; digSpots = []; furnObjs = []; plantObjs = []; cols = []; flowerPts = []; npcs = []; shadows = []; bugs = []; foam = []; flames = []; homeObj = null; maple = null; F.st = 'idle';
+  season = seasonOf(now(), G ? G.hemi || 'N' : pickHemi); setSeasonPalette(season); lastMin = -1;
   setFruit(I.fruit); ITEMS.fruit.col = I.fruit.col;
   const isl = buildIsland(I, QUALITY); world.add(isl); isl.traverse(o => { if (o.userData.foam != null) foam.push(o); });
   populate(); nofc(world); refreshCamp();
 }
 function populate() {
   const r = mulberry(I.seed * 31 + 7), C = I.CAMP, cd = (x, z) => Math.hypot(x - C.x, z - C.z);
-  const plots = VILLAGERS.map(v => [C.x + v.spot[0], C.z + v.spot[1]]);
   const okGround = (x, z, m) => {
     if (!I.walkable(x, z) || I.rampQ(x, z) !== null || I.bridgeQ(x, z) !== null || I.onDock(x, z)) return false;
     for (const [dx, dz] of [[m, 0], [-m, 0], [0, m], [0, -m]]) if (I.inBand(x + dx, z + dz) || !I.walkable(x + dx, z + dz)) return false;
@@ -44,7 +46,7 @@ function populate() {
     if (I.RAMPS.some(q => Math.hypot(q.x - x, q.z - z) < 4.2)) return false; if (I.BR.some(b => Math.hypot(b.x - x, b.z - z) < b.L + 1.5)) return false; return true;
   };
   const clear = (x, z, m) => trees.every(t => Math.hypot(t.x - x, t.z - z) > m) && rocks.every(t => Math.hypot(t.x - x, t.z - z) > m);
-  const reserved = (x, z) => cd(x, z) < 7.5 || (Math.abs(x - C.x) < 3.2 && z > C.z - 1) || plots.some(p => Math.hypot(p[0] - x, p[1] - z) < 4);
+  const reserved = (x, z) => cd(x, z) < 7.5 || (Math.abs(x - C.x) < 3.2 && z > C.z - 1);
   populate.okGround = okGround; populate.reserved = reserved;
   // camp
   const fg = new THREE.Group();
@@ -62,7 +64,7 @@ function populate() {
   for (let n = 0, i = 0; n < 175 && i < 40000; i++) {
     const x = (r() * 2 - 1) * 56, z = (r() * 2 - 1) * 56;
     if (I.sd(x, z) < 6 || reserved(x, z) || !clear(x, z, 2.7) || !okGround(x, z, 1.1)) continue;
-    const fruit = n % 3 === 0, t = MD.makeTree(fruit ? I.fruit.col : null, 0.9 + r() * 0.35, r); addW(t.g, x, I.terrainH(x, z), z);
+    const fruit = n % 3 === 0, t = MD.makeTree(fruit ? I.fruit.col : null, 0.9 + r() * 0.35, r, season); addW(t.g, x, I.terrainH(x, z), z);
     trees.push({ ...t, x, z, fruit, palm: false, shake: 0, key: 't' + n }); cols.push({ x, z, r: 0.5 }); n++;
   }
   for (let n = 0, i = 0; n < 48 && i < 20000; i++) {
@@ -76,7 +78,7 @@ function populate() {
     const s = 0.45 + r() * 0.3, m = MD.makeRock(s, r); addW(m, x, I.terrainH(x, z) + s * 0.35, z); rocks.push({ m, x, z, s, key: 'r' + n, shake: 0, by: m.position.y }); cols.push({ x, z, r: s + 0.15 }); n++;
   }
   // flowers and grass tufts
-  const NF = 900, NT = 2200, fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.09, 0), new THREE.MeshLambertMaterial({ flatShading: true }), NF), tu = new THREE.InstancedMesh(new THREE.ConeGeometry(0.07, 0.3, 3), M('#4f9a4c'), NT);
+  const NF = season === 'winter' ? 160 : 900, NT = 2200, fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.09, 0), new THREE.MeshLambertMaterial({ flatShading: true }), NF), tu = new THREE.InstancedMesh(new THREE.ConeGeometry(0.07, 0.3, 3), M({ winter: '#cfdde3', autumn: '#8a9a44', spring: '#58a650', summer: '#4f9a4c' }[season]), NT);
   bend(fl.material);
   const mx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), pal = ['#ff8fa3', '#ffd34d', '#ffffff', '#b48cff', '#ff9f5a'].map(c => new THREE.Color(c));
   let a = 0, b = 0, tries = 0;
@@ -108,21 +110,25 @@ const TS = t => G.trees[t.key] || (G.trees[t.key] = {});
 function dailySpawns() {
   const t = dayNum();
   if (G.shellDay !== t) { G.shellDay = t; G.shells = []; for (let i = 0; i < 14; i++) { const [x, z] = beachSpot(); G.shells.push([x, z, Math.random() < 0.06 ? 'conch' : 'shell']); } }
+  if (G.leafDay !== t) { G.leafDay = t; G.leaves = []; if (season === 'autumn') for (let i = 0; i < 10 && trees.length; i++) { const tr = pick(trees.filter(q => !q.palm)), a = Math.random() * 6.28, x = tr.x + Math.cos(a) * 1.3, z = tr.z + Math.sin(a) * 1.3; if (I.walkable(x, z)) G.leaves.push([x, z]); }
+    if (season === 'summer') for (let i = 0; i < 4; i++) { const [x, z] = beachSpot(); G.shells.push([x, z, 'summershell']); } }
+  for (const [x, z] of G.leaves || []) spawnPickup('leaf', x, z, null, 'leaf');
+  if (G.wish && G.wish.day < t && !G.wish.done) { G.wish.done = 1; for (let i = 0; i < G.wish.n; i++) { const [x, z] = beachSpot(); G.shells.push([x, z, 'starfrag']); } G.flags.starNews = 1; }
   for (const [x, z, id] of G.shells) spawnPickup(id, x, z, null, 'shell');
   if (G.stoneDay !== t) { G.stoneDay = t; G.stones = []; for (let i = 0; i < 8 && rocks.length; i++) { const rk = pick(rocks), a = Math.random() * 6.28, x = rk.x + Math.cos(a) * (rk.s + 0.8), z = rk.z + Math.sin(a) * (rk.s + 0.8); if (I.walkable(x, z) && !I.inBand(x, z)) G.stones.push([x, z]); } }
   for (const [x, z] of G.stones) spawnPickup('stone', x, z, null, 'stone');
   for (const [id, x, z] of G.drops || []) spawnPickup(id, x, z, null, 'drop');
-  if (G.digDay !== t) { G.digDay = t; G.digs = []; for (let i = 0; i < 6; i++) { const [x, z] = landSpot(); const u = Math.random(); G.digs.push([x, z, u < 0.55 ? 'fossil:' + pick(FOSSILS).id : u < 0.72 ? 'clay' : u < 0.84 ? 'moneybag' : u < 0.93 ? 'stone' : 'iron']); } }
+  if (G.digDay !== t) { G.digDay = t; G.digs = []; for (let i = 0; i < 6; i++) { const [x, z] = landSpot(); const u = Math.random(); G.digs.push([x, z, u < 0.55 ? 'fossil:' + pick(FOSSILS).id : u < 0.72 ? 'clay' : u < 0.84 ? 'moneybag' : u < 0.93 ? 'stone' : 'iron']); } if (ev('bunny')) for (let i = 0; i < 3; i++) { const [x, z] = landSpot(); G.digs.push([x, z, 'egg']); } }
   for (const d of G.digs) spawnDig(...d);
   const today = dayNum();
   for (const tr of trees) { const st = G.trees[tr.key]; tr.fr.forEach(f => f.visible = !(st && st.f === today)); }
 }
 function restoreWorld() {
-  dailySpawns();
+  refreshEvents(); dailySpawns();
   if (G.tent) setHome(G.tent[0], G.tent[1], true);
   G.furn.forEach(spawnFurn); G.plants.forEach(spawnPlant);
   if (G.villOn) spawnVillagers();
-  refreshCamp(); ensureTasks();
+  refreshCamp(); ensureTasks(); buildDecor();
 }
 function refreshCamp() { const st = G ? G.state : 0; camp.bench.m.visible = st >= S.CRAFT; camp.stall.m.visible = camp.board.m.visible = st >= S.FREE; }
 
@@ -143,7 +149,7 @@ const plantStage = p => Math.max(0, Math.min(p.t === 'flower' ? 2 : 4, dayNum() 
 function spawnPlant(p) {
   const st = plantStage(p);
   if (p.t === 'sapling' && st >= 4) {
-    const t = MD.makeTree(I.fruit.col, 1, Math.random); addW(t.g, p.x, I.terrainH(p.x, p.z), p.z);
+    const t = MD.makeTree(I.fruit.col, 1, Math.random, season); addW(t.g, p.x, I.terrainH(p.x, p.z), p.z);
     trees.push({ ...t, x: p.x, z: p.z, fruit: true, palm: false, shake: 0, key: 'g' + p.id }); cols.push({ x: p.x, z: p.z, r: 0.5 });
     const s = G.trees['g' + p.id]; t.fr.forEach(f => f.visible = !(s && s.f === dayNum())); return;
   }
@@ -160,14 +166,28 @@ function makeNPC(spec, x, z) {
   npcs.push(n); return n;
 }
 const mapleSpot = () => ({ x: I.CAMP.x + 1.5, z: I.CAMP.z + 1.4 });
+function findPlot(taken) {
+  const C = I.CAMP, others = VILLAGERS.map(v => G.vill[v.id] && G.vill[v.id].spot).filter(Boolean).concat(taken), t0 = I.tierAt(C.x, C.z);
+  for (let k = 0; k < 2000; k++) {
+    const a = Math.random() * 6.2832, r = 12 + Math.random() * (k < 900 ? 14 : 26), x = C.x + Math.cos(a) * r, z = C.z + Math.sin(a) * r;
+    if (k < 1400 && I.tierAt(x, z) !== t0) continue;
+    if (!populate.okGround(x, z, 2.2) || cols.some(c => Math.hypot(c.x - x, c.z - z) < c.r + 2.4)) continue;
+    if (G.tent && Math.hypot(G.tent[0] - x, G.tent[1] - z) < 12) continue;
+    if (others.some(t => Math.hypot(t[0] - x, t[1] - z) < 10)) continue;
+    const a2 = Math.atan2(C.x - x, C.z - z); if (!I.walkable(x + Math.sin(a2) * 2, z + Math.cos(a2) * 2)) continue;
+    return [+x.toFixed(2), +z.toFixed(2)];
+  }
+  return [C.x + 13, C.z - 13];
+}
 function spawnVillagers() {
+  const taken = [];
   for (const v of VILLAGERS) {
     if (npcs.some(n => n.id === v.id)) continue;
-    const x = I.CAMP.x + v.spot[0], z = I.CAMP.z + v.spot[1];
+    const st = G.vill[v.id] = G.vill[v.id] || { f: 0 }; if (!st.spot) st.spot = findPlot(taken); taken.push(st.spot);
+    const [x, z] = st.spot;
     const t = MD.tentMesh(v.tag, '#4a3b2a'); t.rotation.y = Math.atan2(I.CAMP.x - x, I.CAMP.z - z); addW(t, x, I.terrainH(x, z), z); cols.push({ x, z, r: 1.1 });
     const a = Math.atan2(I.CAMP.x - x, I.CAMP.z - z), hx = x + Math.sin(a) * 2, hz = z + Math.cos(a) * 2;
-    const n = makeNPC(v, hx, hz); n.home = { x: hx, z: hz };
-    G.vill[v.id] = G.vill[v.id] || { f: 0 };
+    const n = makeNPC(v, hx, hz); n.home = { x: hx, z: hz }; n.base = { x: hx, z: hz };
   }
 }
 function lineWalk(ax, az, bx, bz) { const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / 0.5); for (let i = 1; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (!I.walkable(x, z) || cols.some(c => Math.hypot(c.x - x, c.z - z) < c.r + 0.35)) return false; } return true; }
@@ -179,7 +199,7 @@ function updNPCs(dt, t) {
     else if (!n.talking) {
       const dx = player.position.x - P.x, dz = player.position.z - P.z, dd = Math.hypot(dx, dz);
       if (dd < 4.5) n.face = Math.atan2(dx, dz);
-      else if (n.id !== 'maple') { n.idle -= dt; if (n.idle <= 0) { n.idle = 3 + Math.random() * 6; const a = Math.random() * 6.28, rr = 1 + Math.random() * 6, x = n.home.x + Math.cos(a) * rr, z = n.home.z + Math.sin(a) * rr; if (lineWalk(P.x, P.z, x, z)) n.walk = { x, z, sp: 1.3 }; } }
+      else if (n.id !== 'maple' && !n.hosting) { n.idle -= dt; if (n.idle <= 0) { n.idle = 3 + Math.random() * 6; const a = Math.random() * 6.28, rr = 1 + Math.random() * 6, x = n.home.x + Math.cos(a) * rr, z = n.home.z + Math.sin(a) * rr; if (lineWalk(P.x, P.z, x, z)) n.walk = { x, z, sp: 1.3 }; } }
       else n.face = Math.atan2(I.CAMP.x - P.x, I.CAMP.z - P.z);
     }
     n.g.rotation.y = lerpAng(n.g.rotation.y, n.face, 1 - Math.exp(-8 * dt));
@@ -198,8 +218,9 @@ function canAdd(id, n = 1) { const st = ITEMS[id].stack; let room = 0; for (cons
 function addItem(id, n = 1) {
   if (!canAdd(id, n)) return false; const it = ITEMS[id];
   for (let k = 0; k < n; k++) { const s = G.inv.find(s => s.id === id && s.n < it.stack); if (s) s.n++; else G.inv.push(it.dur ? { id, n: 1, d: it.dur } : { id, n: 1 }); }
-  updateNote(); return true;
+  learnFrom(id); updateNote(); return true;
 }
+function learnFrom(id) { for (const r of RECIPES) if (r.from === id && !G.recipes.includes(r.id)) { G.recipes.push(r.id); setTimeout(() => toast(`Inspired! You can now make: ${ITEMS[r.id].name.toLowerCase()}`), 900); } }
 function removeItem(id, n = 1) { for (let i = G.inv.length - 1; i >= 0 && n > 0; i--) { const s = G.inv[i]; if (s.id !== id) continue; const t = Math.min(n, s.n); s.n -= t; n -= t; if (!s.n) G.inv.splice(i, 1); } if (G.tool && !count(G.tool)) setTool(null); updateNote(); }
 function removeKind(k, n) { for (let i = G.inv.length - 1; i >= 0 && n > 0; i--) { const s = G.inv[i]; if (ITEMS[s.id].kind !== k) continue; const t = Math.min(n, s.n); s.n -= t; n -= t; if (!s.n) G.inv.splice(i, 1); } }
 function setMoney(v) { G.money = v; $('mval').textContent = v.toLocaleString(); }
@@ -208,6 +229,7 @@ function save() {
   if (!G || !I) return;
   G.px = player.position.x; G.pz = player.position.z;
   G.shells = pickups.filter(p => p.kind === 'shell').map(p => [+p.x.toFixed(2), +p.z.toFixed(2), p.id]);
+  G.leaves = pickups.filter(p => p.kind === 'leaf').map(p => [+p.x.toFixed(2), +p.z.toFixed(2)]);
   G.stones = pickups.filter(p => p.kind === 'stone').map(p => [+p.x.toFixed(2), +p.z.toFixed(2)]);
   G.drops = pickups.filter(p => p.kind === 'drop' && p.vy === null).map(p => [p.id, +p.x.toFixed(2), +p.z.toFixed(2)]);
   G.digs = digSpots.map(s => [+s.x.toFixed(2), +s.z.toFixed(2), s.kind]);
@@ -285,7 +307,7 @@ async function hookFish() {
   removeShadow(sh); const f = sh.fish, id = 'fish:' + f.id;
   busy = true; sfx.splash();
   if (!addItem(id)) { await say(G.name, `I caught a ${f.name}! …but my pockets are full, so back it goes.`, null, { color: '#3fb8d0' }); busy = false; return; }
-  const first = logIt(id); useTool(); track('fish');
+  const first = logIt(id); useTool(); track('fish'); conScore('fishcon', 100 + f.size * 80 + (f.price >= 1000 ? 300 : 0));
   if (first) sfx.fanfare(); else sfx.chime();
   await say(G.name, `I caught a ${f.name}! ${f.q}`, null, { color: '#3fb8d0' });
   if (first) toast(`New in your critter log: ${f.name}`);
@@ -314,7 +336,7 @@ function spawnShadow() {
     const a = Math.random() * 6.28, d = 6 + Math.random() * 20, x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d, w = I.waterAt(x, z);
     if (!w || (w.type === 'sea' && I.sd(x, z) < -9)) continue;
     const h = hourNow(), far = I.sd(x, z) < -4.5;
-    const list = FISH.filter(f => f.where === w.type && (!f.h || inHours(h, f.h)) && (!f.high || w.high) && (f.id !== 'tuna' || far)); if (!list.length) continue;
+    const list = FISH.filter(f => f.where === w.type && (!f.h || inHours(h, f.h)) && (!f.s || f.s.includes(season)) && (!f.high || w.high) && (f.id !== 'tuna' || far)); if (!list.length) continue;
     const f = pickWeighted(list, f => f.w * (weather === 'rain' && f.size >= 2 ? 1.5 : 1));
     const m = addW(MD.fishShadowMesh(f.size), x, w.y - 0.03, z);
     shadows.push({ m, x, z, y: w.y - 0.03, type: w.type, fish: f, ang: Math.random() * 6.28, t: 0, hook: false, flee: 0 }); return;
@@ -334,7 +356,7 @@ function updShadows(dt) {
 
 /* ---------- bugs ---------- */
 function spawnBug() {
-  const h = hourNow(), list = BUGS.filter(b => inHours(h, b.h)); if (!list.length) return;
+  const h = hourNow(), list = BUGS.filter(b => inHours(h, b.h) && (!b.s || b.s.includes(season))); if (!list.length) return;
   const b = pickWeighted(list, x => x.w), P = player.position; let pos = null, tree = null;
   for (let k = 0; k < 14 && !pos; k++) {
     if (b.type === 'tree') { const near = trees.filter(t => !t.palm && Math.hypot(t.x - P.x, t.z - P.z) < 24 && Math.hypot(t.x - P.x, t.z - P.z) > 5); if (!near.length) return; tree = pick(near); const a = Math.atan2(P.x - tree.x, P.z - tree.z) + R2(-1, 1); pos = [tree.x + Math.sin(a) * 0.22, I.terrainH(tree.x, tree.z) + 0.75, tree.z + Math.cos(a) * 0.22, a]; break; }
@@ -358,9 +380,10 @@ function updBugs(dt, t, pSpeed) {
   const P = player.position;
   for (let i = bugs.length - 1; i >= 0; i--) {
     const g = bugs[i], b = g.b; g.t += dt; const d = Math.hypot(g.x - P.x, g.z - P.z);
-    if (!g.flee && pSpeed > 4.6 && d < 5) scareBug(g);
+    if (!g.flee && pSpeed > 4.6 && d < 2.6) scareBug(g);
+    if (g.startle > 0) { g.startle -= dt; }
     if (g.flee) { g.flee += dt; g.x += Math.sin(g.fa) * dt * 5; g.z += Math.cos(g.fa) * dt * 5; g.y += dt * 3; if (g.flee > 2) { removeBug(g); continue; } }
-    else if (b.type === 'fly') { g.x = g.ax + Math.cos(g.t * 0.8 + g.ph) * 1.3; g.z = g.az + Math.sin(g.t * 1.1 + g.ph) * 1.3; g.y = g.ay + 0.8 + Math.sin(g.t * 2.3) * 0.25; g.m.rotation.y = g.t * 0.9 + g.ph; }
+    else if (b.type === 'fly') { const sp = g.startle > 0 ? 2.2 : 1; g.t += dt * (sp - 1); g.x = g.ax + Math.cos(g.t * 0.5 + g.ph) * 1.0; g.z = g.az + Math.sin(g.t * 0.7 + g.ph) * 1.0; g.y = g.ay + 0.8 + Math.sin(g.t * 1.8) * 0.2; g.m.rotation.y = g.t * 0.9 + g.ph; }
     else if (b.type === 'ground') { g.hop -= dt; if (g.hop <= 0) { g.hop = R2(1.5, 4); const a = Math.random() * 6.28, nx = g.x + Math.cos(a) * 0.6, nz = g.z + Math.sin(a) * 0.6; if (I.walkable(nx, nz)) { g.x = nx; g.z = nz; g.m.rotation.y = a; } } g.y = I.heightAt(g.x, g.z) + 0.04 + Math.max(0, Math.sin(g.hop * 8)) * (b.shape === 'hopper' && g.hop > 3.5 ? 0.15 : 0); }
     const w = g.m.userData.wings; if (w) { const f = Math.sin(t * (b.shape === 'dfly' ? 40 : 14)) * 0.9; w[0].rotation.z = f; w[1].rotation.z = -f; }
     if (b.shape === 'glow') g.m.children[1].scale.setScalar(0.7 + Math.sin(t * 3 + g.ph) * 0.3);
@@ -370,12 +393,14 @@ function updBugs(dt, t, pSpeed) {
 }
 async function swingNet(target) {
   swingArm(); sfx.swish();
-  const P = player.position, f = player.rotation.y; let g = target;
-  if (!g) { let bd = 1.9; for (const b of bugs) { if (b.flee) continue; const dx = b.x - P.x, dz = b.z - P.z, d = Math.hypot(dx, dz); if (d < bd && (dx * Math.sin(f) + dz * Math.cos(f)) / (d || 1) > 0.2) { bd = d; g = b; } } }
-  if (!g || g.flee) { for (const b of bugs) if (Math.hypot(b.x - P.x, b.z - P.z) < 3.5) scareBug(b); return; }
+  const P = player.position, f = player.rotation.y; let g = null, bd = 2.7;
+  for (const b of bugs) { if (b.flee) continue; const dx = b.x - P.x, dz = b.z - P.z, d = Math.hypot(dx, dz); if (d < bd && (dx * Math.sin(f) + dz * Math.cos(f)) / (d || 1) > -0.15) { bd = d; g = b; } }
+  if (target && !target.flee && Math.hypot(target.x - P.x, target.z - P.z) < 2.7) g = target;
+  if (!g) { for (const b of bugs) { if (b.flee || Math.hypot(b.x - P.x, b.z - P.z) > 3.5) continue; b.miss = (b.miss || 0) + 1; if (b.miss >= 2) scareBug(b); else { b.startle = 1.2; toast('Missed! It looks nervous… one more try'); } } return; }
+  if (g.b.collect) { removeBug(g); if (!addItem(g.b.collect)) { toast('Your pockets are full!'); return; } useTool(); sfx.chime(); toast(`Caught a ${g.b.name.toLowerCase()}!`); save(); return; }
   removeBug(g); const id = 'bug:' + g.b.id; busy = true; await wait(0.25);
   if (!addItem(id)) { await say(G.name, `I caught a ${g.b.name}! …no room though. Off you go!`, null, { color: '#3fb8d0' }); busy = false; return; }
-  const first = logIt(id); useTool(); track('bug'); if (first) sfx.fanfare(); else sfx.chime();
+  const first = logIt(id); useTool(); track('bug'); conScore('bugcon', 100 + (g.b.price >= 1000 ? 400 : g.b.price >= 300 ? 150 : 0)); if (first) sfx.fanfare(); else sfx.chime();
   await say(G.name, `I caught a ${g.b.name}! ${bugLine(g.b)}`, null, { color: '#3fb8d0' });
   if (first) toast(`New in your critter log: ${g.b.name}`);
   if (G.state === S.BUG && !G.flags.bugDone) { G.flags.bugDone = 1; bubble(maple, 'Was that a bug? Let me see!'); }
@@ -396,13 +421,14 @@ function cliffCheck() {
 }
 function findTarget() {
   if (F.st !== 'idle') return { kind: F.st === 'bite' ? 'hook' : 'reel' };
+  if (star && !star.wished) return { kind: 'wish' };
   const P = player.position, f = player.rotation.y, fx = Math.sin(f), fz = Math.cos(f), tool = curTool(); let best = null, bd = 1e9;
   const C = (o, x, z, max, kind, bonus = 0) => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d > max) return; const sc = d - ((dx * fx + dz * fz) / (d || 1)) * 0.5 - bonus; if (sc < bd) { bd = sc; best = { o, kind }; } };
   for (const n of npcs) if (!(n.walk && n.id === 'maple')) C(n, n.g.position.x, n.g.position.z, 1.9, 'talk', 0.6);
   for (const p of pickups) if (p.vy === null) C(p, p.x, p.z, 1.15, 'pick', 0.3);
   if (tool === 'shovel') for (const s of digSpots) C(s, s.x, s.z, 1.5, 'dig', 0.6);
   if (tool === 'shovel' || tool === 'axe') for (const r of rocks) C(r, r.x, r.z, r.s + 1.25, 'hit');
-  if (tool === 'net') for (const b of bugs) if (!b.flee) C(b, b.x, b.z, 1.9, 'swing', 1.2);
+  if (tool === 'net') for (const b of bugs) if (!b.flee) C(b, b.x, b.z, 2.7, 'swing', 1.6);
   if (tool !== 'net' && tool !== 'rod') for (const t of trees) C(t, t.x, t.z, 1.6, tool === 'axe' ? 'chop' : 'shake');
   if (G.state >= S.CRAFT) C(camp.bench, camp.bench.x, camp.bench.z, 1.9, 'craft');
   if (G.state >= S.FREE) { C(camp.stall, camp.stall.x, camp.stall.z, 2.2, 'shop'); C(camp.board, camp.board.x, camp.board.z, 1.7, 'tasks'); }
@@ -414,13 +440,13 @@ function findTarget() {
   if (tool === 'net') return { kind: 'swing' };
   return null;
 }
-const LABEL = { pick: 'Pick up', talk: 'Talk', shake: 'Shake', chop: 'Chop', hit: 'Hit', dig: 'Dig', craft: 'Craft', shop: 'Shop', tasks: 'Tasks', rest: 'Rest', furn: 'Pick up', cast: 'Cast', reel: 'Reel in', hook: 'Pull!', swing: 'Swing', climb: 'Climb', hop: 'Hop down' };
+const LABEL = { pick: 'Pick up', talk: 'Talk', shake: 'Shake', chop: 'Chop', hit: 'Hit', dig: 'Dig', craft: 'Craft', shop: 'Shop', tasks: 'Tasks', rest: 'Rest', furn: 'Pick up', cast: 'Cast', reel: 'Reel in', hook: 'Pull!', swing: 'Swing', climb: 'Climb', hop: 'Hop down', wish: 'Make a wish' };
 const keyHint = k => isTouch ? '' : ' · ' + k;
 function updAct() {
   const b = $('actBtn'); $('bagBtn').style.visibility = $('toolBtn').style.visibility = $('phoneBtn').style.visibility = (D.on || busy || PL) ? 'hidden' : '';
   b.classList.remove('hot');
   if (D.on) { b.textContent = 'Next'; b.classList.remove('off'); return; }
-  if (PL) { b.textContent = (PL.ok ? 'Place here' : 'No room') + keyHint('E'); b.classList.toggle('off', !PL.ok); return; }
+  if (PL) { b.textContent = (PL.ok ? 'Place here' : PL.why && PL.why.startsWith('That') ? 'Town centre' : 'No room') + keyHint('E'); b.classList.toggle('off', !PL.ok); return; }
   target = locked() ? null : findTarget();
   if (target) { b.textContent = LABEL[target.kind] + keyHint('E'); b.classList.remove('off'); if (target.kind === 'hook') b.classList.add('hot'); }
   else { b.textContent = isTouch ? '…' : 'E'; b.classList.add('off'); }
@@ -447,6 +473,7 @@ async function act() {
     case 'reel': return endFish(F.st === 'nibble' ? 'Too early! It swam off.' : null);
     case 'hook': return hookFish();
     case 'swing': return swingNet(t.o);
+    case 'wish': { star.wished = true; const d = dayNum(); if (!G.wish || G.wish.day !== d) G.wish = { day: d, n: 0 }; G.wish.n = Math.min(5, G.wish.n + 1); sfx.chime(); toast('You made a wish on a shooting star!'); save(); return; }
     case 'climb': case 'hop': return cliffMove(t);
   }
 }
@@ -474,6 +501,7 @@ function shakeTree(t) {
   const need = (G.state === S.BRANCH && br < 3) || (G.state === S.CRAFT && !count('rod') && br < 5) || (G.state === S.BUG && !count('net') && br < 5);
   if (need && !t.palm) { setTimeout(() => dropNear(t, 'branch'), 250); return; }
   if ((t.fruit || t.palm) && st.f !== today) { st.f = today; setTimeout(() => { t.fr.forEach(f => f.visible = false); for (let i = 0; i < t.fr.length; i++) dropNear(t, t.palm ? 'coconut' : 'fruit', t.palm ? 3 : 2.3); }, 250); save(); return; }
+  if (ev('bunny') && st.e !== today && Math.random() < 0.4) { st.e = today; setTimeout(() => dropNear(t, 'egg'), 250); return; }
   if (!t.palm && st.b !== today && Math.random() < 0.6) { st.b = today; setTimeout(() => dropNear(t, 'branch'), 250); return; }
   if (Math.random() < 0.04) setTimeout(() => { setMoney(G.money + 100); sfx.coin(); toast('A bag of 100 sand dollars fell out!'); }, 300);
 }
@@ -519,12 +547,14 @@ function placeSpot() {
   if (ok) for (const [dx, dz] of [[PL.r, 0], [-PL.r, 0], [0, PL.r], [0, -PL.r]]) if (!I.walkable(x + dx, z + dz) || I.inBand(x + dx, z + dz)) ok = false;
   if (ok) { const rv = I.riverQ(x, z); if (rv && rv.d < rv.hw + PL.r + 0.3) ok = false; const p = I.pondQ(x, z); if (p && p.d < PL.r + 0.4) ok = false; }
   if (ok) ok = !cols.some(c => Math.hypot(c.x - x, c.z - z) < c.r + PL.r) && !plantObjs.some(o => Math.hypot(o.p.x - x, o.p.z - z) < 0.8) && Math.hypot(x - P.x, z - P.z) > 0.9 && !npcs.some(n => Math.hypot(n.g.position.x - x, n.g.position.z - z) < PL.r + 0.5);
-  if (tentish) ok = ok && Math.hypot(x - I.CAMP.x, z - I.CAMP.z) > 4;
-  return { x, z, ok, rot: it.place === 'furn' ? Math.round(f / (Math.PI / 2)) * (Math.PI / 2) + Math.PI + PL.rot : 0 };
+  let why = ok ? '' : 'Not quite enough room here';
+  if (ok && Math.hypot(x - I.CAMP.x, z - I.CAMP.z) < 9.5) { ok = false; why = 'That’s the town centre. Let’s keep it clear!'; }
+  if (ok && tentish && G.villOn && VILLAGERS.some(v => G.vill[v.id] && G.vill[v.id].spot && Math.hypot(G.vill[v.id].spot[0] - x, G.vill[v.id].spot[1] - z) < 9)) { ok = false; why = 'Too close to a neighbour’s home'; }
+  return { x, z, ok, why, rot: it.place === 'furn' ? Math.round(f / (Math.PI / 2)) * (Math.PI / 2) + Math.PI + PL.rot : 0 };
 }
-function updPlacing() { if (!PL) return; const s = placeSpot(); PL.ok = s.ok; PL.g.position.set(s.x, I.heightAt(s.x, s.z), s.z); PL.g.rotation.y = s.rot; const m = s.ok ? GOOD : BAD; PL.g.traverse(o => { if (o.isMesh) o.material = m; }); }
+function updPlacing() { if (!PL) return; const s = placeSpot(); PL.ok = s.ok; PL.why = s.why; PL.g.position.set(s.x, I.heightAt(s.x, s.z), s.z); PL.g.rotation.y = s.rot; const m = s.ok ? GOOD : BAD; PL.g.traverse(o => { if (o.isMesh) o.material = m; }); }
 async function confirmPlace() {
-  const s = placeSpot(); if (!s.ok) { toast('Not quite enough room here'); return; }
+  const s = placeSpot(); if (!s.ok) { toast(s.why || 'Not quite enough room here'); return; }
   const id = PL.id, it = ITEMS[id]; removeItem(id, 1); sfx.chime();
   if (id === 'tentkit') {
     stopPlacing(); setHome(s.x, s.z);
@@ -571,14 +601,19 @@ async function talkMaple() {
       else await sayM(curTool() === 'rod' ? 'Face the water and cast. When the bobber goes under with a big splash, pull!' : 'Hold your rod first. Tap the tool button and pick it.'); break;
     case S.BUG:
       if (G.flags.bugDone) { await sayM('Wonderful! You really are an islander now.');
-        await sayM('Here are my notes on making things: axes, shovels, ladders, furniture… All yours now.'); G.recipes = RECIPES.map(r => r.id); toast(`Learned ${RECIPES.length - 2} new recipes!`);
+        await sayM('Here are my notes on making things: axes, shovels, ladders, furniture… All yours now.'); G.recipes = [...new Set([...G.recipes, ...RECIPES.filter(r => !r.from).map(r => r.id)])]; toast(`Learned ${RECIPES.filter(r => !r.from).length - 2} new recipes!`);
         await sayM('I’ve also opened my little stall next to the fire. I sell seeds, saplings, tools… and I’ll buy anything you find.');
         await sayM('Oh! And some travellers came in on the morning boat. They loved the island so much they’re staying. Go say hello!');
         G.state = S.FREE; G.villOn = true; spawnVillagers(); refreshCamp(); ensureTasks(); sfx.fanfare();
         await sayM('The notice board has little tasks each day, too. Happy island life, {name}!'); }
       else await sayM(count('net') ? 'Sneak up on a bug. Walk, don’t run, then swing!' : `A net takes five branches. You’ve got ${b}.`); break;
     default: {
-      const h = new Date().getHours(), gr = h < 12 ? 'Morning, {name}! What can I do for you?' : h < 18 ? 'Afternoon, {name}! Found anything good?' : 'Evening, {name}. The fire’s nice and warm.';
+      const yr = now().getFullYear();
+      if (ev('toyday') && !G.flags['toy' + yr]) { await sayM('Happy Toy Day, {name}! I wrapped something just for you.');
+        if (addItem('present')) { G.flags['toy' + yr] = 1; sfx.fanfare(); toast('Got a wrapped present! Open it from your pockets'); } else await sayM('Oh! Your pockets are full. Come back when you have room.');
+        break; }
+      if (ev('bunny') && count('egg') >= 6 && !G.flags['bunny' + yr]) { G.flags['bunny' + yr] = 1; removeItem('egg', 6); await sayM('Six bunny eggs! You found them all. Happy Bunny Day!'); setMoney(G.money + 3000); sfx.fanfare(); await sayM('Here’s 3,000 sand dollars and a blossom lamp to celebrate.'); addItem('blossomlamp'); break; }
+      const h = now().getHours(), gr = h < 12 ? 'Morning, {name}! What can I do for you?' : h < 18 ? 'Afternoon, {name}! Found anything good?' : 'Evening, {name}. The fire’s nice and warm.';
       const c = await sayM(gr, ['Shop', 'Sell', 'Chat', 'Bye']);
       maple.talking = false; busy = false;
       if (c === 0) return openPanel('shop'); if (c === 1) return openPanel('bag', { mode: 'sell' });
@@ -598,13 +633,14 @@ const reqHave = q => ['fish', 'bug', 'fossil'].includes(q.k) ? countKind(q.k) >=
 async function talkVillager(n) {
   busy = true; n.talking = true; faceEach(n); const v = n.spec, st = G.vill[v.id], today = dayNum();
   const sv = (t, c) => say(`${v.name}  ${hearts(st.f)}`, t, c, { color: v.tag, pitch: v.pitch });
+  const hk = hostFor(n); if (hk) { await contestTalk(hk, sv); n.talking = false; busy = false; save(); return; }
   const q = villReq(v), opts = ['Chat', 'Give a gift']; if (q) opts.push(reqHave(q) ? 'Here’s what you asked for' : 'Need anything?'); opts.push('Bye');
   const c = await sv(pick(v.hi), opts), o = opts[c];
   if (o === 'Chat') { await sv(pick(v.chat).replace('{name}', G.name)); if (st.chat !== today) { st.chat = today; st.f++; track('chat'); } }
   else if (o === 'Give a gift') {
     n.talking = false; busy = false; const i = await openPanel('bag', { mode: 'gift', who: v.name }); busy = true; n.talking = true; faceEach(n);
     if (i == null || !G.inv[i]) await sv('Oh, never mind then!');
-    else { const s = G.inv[i], it = ITEMS[s.id], liked = v.likes.includes(it.kind) || v.likes.includes(s.id) || (s.id.startsWith('seed') && v.likes.includes('seed')); removeItem(s.id, 1); track('gift');
+    else { const s = G.inv[i], it = ITEMS[s.id], liked = s.id === 'candy' || v.likes.includes(it.kind) || v.likes.includes(s.id) || (s.id.startsWith('seed') && v.likes.includes('seed')); removeItem(s.id, 1); track('gift');
       if (st.gift === today) await sv(`Another ${it.name.toLowerCase()}? You spoil me!`); else { st.gift = today; st.f += liked ? 3 : 1; sfx.chime(); await sv(liked ? `A ${it.name.toLowerCase()}! I LOVE these. Thank you, ${G.name}!` : `A ${it.name.toLowerCase()}! How thoughtful. Thank you!`); }
       if (st.f >= 9 && !st.thanks) { st.thanks = 1; const gift = pick(['chair', 'planter', 'lantern', 'bench']); if (addItem(gift)) { sfx.fanfare(); await sv(`We’re real friends now, aren’t we? I made you this ${ITEMS[gift].name.toLowerCase()}!`); } } }
   }
@@ -693,7 +729,8 @@ function renderBag() {
   if (it.kind === 'tool') { if (it.tool === 'ladder') sp.innerHTML += ' <small>· face a cliff to climb it</small>'; else btn(curTool() === s.id ? 'Put away' : 'Hold', () => { setTool(curTool() === s.id ? null : s.id); closePanel(); }, 1); }
   if (it.place) btn(it.place === 'tent' ? 'Pitch it' : it.kind === 'seed' ? 'Plant' : 'Place', () => startPlacing(s.id), 1);
   if (it.eat) btn('Eat', () => { removeItem(s.id, 1); sfx.chime(); toast('Mmm, sweet and juicy!'); after(); }, 1);
-  if (it.use === 'bait') btn('Throw in the water', () => { const w = castSpot(); if (!w) { toast('Face the water first'); return; } removeItem('bait', 1); closePanel(); sfx.plop(); const list = FISH.filter(f => f.where === w.type && (!f.high || w.high) && f.id !== 'tuna'); const f = pickWeighted(list, f => f.w); const m = addW(MD.fishShadowMesh(f.size), w.x, w.y - 0.03, w.z); shadows.push({ m, x: w.x, z: w.z, y: w.y - 0.03, type: w.type, fish: f, ang: 0, t: 2, hook: false, flee: 0 }); toast('A fish is coming to check it out!'); }, 1);
+  if (it.use === 'open') btn('Open it', () => { removeItem('present', 1); const g = pick(['chair', 'table', 'lantern', 'planter', 'bench', 'snowman', 'icelamp', 'shelllamp']); addItem(g); sfx.fanfare(); toast(`It’s ${/^[aeiou]/i.test(ITEMS[g].name) ? 'an' : 'a'} ${ITEMS[g].name.toLowerCase()}!`); after(); save(); }, 1);
+  if (it.use === 'bait') btn('Throw in the water', () => { const w = castSpot(); if (!w) { toast('Face the water first'); return; } removeItem('bait', 1); closePanel(); sfx.plop(); const list = FISH.filter(f => f.where === w.type && (!f.high || w.high) && (!f.s || f.s.includes(season)) && f.id !== 'tuna'); const f = pickWeighted(list, f => f.w); const m = addW(MD.fishShadowMesh(f.size), w.x, w.y - 0.03, w.z); shadows.push({ m, x: w.x, z: w.z, y: w.y - 0.03, type: w.type, fish: f, ang: 0, t: 2, hook: false, flee: 0 }); toast('A fish is coming to check it out!'); }, 1);
   if (['fish', 'bug'].includes(it.kind)) btn('Let it go', () => { removeItem(s.id, 1); sfx.swish(); after(); });
   else if (s.id !== 'tentkit') btn('Drop', () => { removeItem(s.id, 1); const f = player.rotation.y; spawnPickup(s.id, player.position.x + Math.sin(f) * 0.8, player.position.z + Math.cos(f) * 0.8); after(); save(); });
 }
@@ -711,14 +748,15 @@ function renderCraft() {
     if (G.state === S.BUG && r.id === 'net') { closePanel(); setTool('net'); $('toolBtn').classList.add('ping'); bubble(maple, 'Net in hand! Now find a bug and tiptoe…'); save(); return; }
     renderCraft(); save(); };
 }
+const shopList = () => [...SHOP, ...(ev('halloween') ? [{ id: 'candy', cost: 120 }] : [])];
 function renderShop() {
   $('pTitle').textContent = 'Maple’s stall';
   tabs([['buy', 'Buy'], ['sell', 'Sell']], 'buy', k => { if (k === 'sell') { panel.type = 'bag'; panel.mode = 'sell'; renderPanel(); } });
-  const list = SHOP.filter(x => !(x.once && G.bought[x.id]) && !(x.id === 'up:cabin' && (!G.tent || G.cabin)));
+  const list = shopList().filter(x => !(x.once && G.bought[x.id]) && !(x.id === 'up:cabin' && (!G.tent || G.cabin)));
   $('pBody').innerHTML = `<p class="sub">You have ${G.money.toLocaleString()} sand dollars.</p>` + list.map(x => { const it = ITEMS[x.id] || {}; const name = x.name || it.name;
     const icon = x.id.startsWith('up:') ? `<svg viewBox="0 0 40 40">${x.id === 'up:cabin' ? '<path d="M6 20 20 8l14 12v14H6z" fill="#e8d2a8"/><path d="M4 21 20 7l16 14" stroke="#d9634a" stroke-width="4" fill="none"/><rect x="17" y="24" width="6" height="10" fill="#8a5a34"/>' : '<path d="M8 15h24l-2 19H10z" fill="#e8834f"/><path d="M14 15c0-8 12-8 12 0" fill="none" stroke="#e8834f" stroke-width="3"/><path d="M20 19v10M15 24h10" stroke="#fff" stroke-width="3"/>'}</svg>` : ico(x.id);
     return `<div class="rc">${icon}<div><b>${esc(name)}</b><small>${esc(x.desc || (it.kind === 'tool' ? `${it.dur || '∞'} uses` : it.kind === 'seed' ? 'Plant on grass. Grows over a few days.' : it.kind === 'special' ? 'Makes fish come to you' : ''))}</small></div><span class="cost">${x.cost.toLocaleString()}</span><button data-b="${x.id}" ${G.money >= x.cost ? '' : 'disabled'}>Buy</button></div>`; }).join('');
-  $('pBody').onclick = e => { const b = e.target.closest('button[data-b]'); if (!b) return; const x = SHOP.find(s => s.id === b.dataset.b); if (G.money < x.cost) return;
+  $('pBody').onclick = e => { const b = e.target.closest('button[data-b]'); if (!b) return; const x = shopList().find(s => s.id === b.dataset.b); if (G.money < x.cost) return;
     if (x.id === 'up:pockets') { G.slots += 10; G.bought[x.id] = 1; }
     else if (x.id === 'up:cabin') { G.cabin = true; G.bought[x.id] = 1; setHome(G.tent[0], G.tent[1]); }
     else if (!addItem(x.id)) { toast('Your pockets are full!'); return; }
@@ -726,7 +764,7 @@ function renderShop() {
 }
 function renderPhone() {
   const p = panel; p.tab = p.tab || 'map'; $('pTitle').textContent = G.island || 'Island phone';
-  tabs([['map', 'Map'], ['log', 'Critter log'], ['tasks', 'Tasks']], p.tab, k => { p.tab = k; renderPhone(); });
+  tabs([['map', 'Map'], ['log', 'Critter log'], ['tasks', 'Today']], p.tab, k => { p.tab = k; renderPhone(); });
   if (p.tab === 'map') {
     $('pBody').innerHTML = '<canvas id="phoneMap" width="640" height="640" aria-label="Island map"></canvas><div class="legend"><span><i style="background:#e8834f"></i>Camp</span><span><i style="background:#5aa0d8"></i>Home</span><span><i style="background:#b48cff"></i>Neighbours</span><span><i style="background:#d9bd8c"></i>Slopes</span><span><i style="background:#8f6e48"></i>Cliffs</span></div>';
     const marks = [{ x: I.CAMP.x, z: I.CAMP.z, col: '#e8834f', label: 'Camp' }];
@@ -736,11 +774,13 @@ function renderPhone() {
     drawMap($('phoneMap'), I, marks);
   } else if (p.tab === 'log') {
     const sec = (title, arr, pre) => { const got = arr.filter(x => G.log[pre + x.id]).length;
-      return `<h3>${title} <small>${got}/${arr.length}</small></h3><div class="lg">` + arr.map(x => { const id = pre + x.id, k = G.log[id]; return `<div class="${k ? '' : 'unk'}">${ico(id)}${k ? `${esc(x.name)}<br><small>${x.price.toLocaleString()}</small>` : `???<br><small>${pre === 'fish:' ? x.where + (x.high ? ', high up' : '') : pre === 'bug:' ? (x.h[0] > x.h[1] ? 'night' : 'day') : 'buried'}</small>`}</div>`; }).join('') + '</div>'; };
-    $('pBody').innerHTML = '<div class="log">' + sec('Fish', FISH, 'fish:') + sec('Bugs', BUGS, 'bug:') + sec('Fossils', FOSSILS, 'fossil:') + '</div>';
+      return `<h3>${title} <small>${got}/${arr.length}</small></h3><div class="lg">` + arr.map(x => { const id = pre + x.id, k = G.log[id]; return `<div class="${k ? '' : 'unk'}">${ico(id)}${k ? `${esc(x.name)}<br><small>${x.price.toLocaleString()}</small>` : `???<br><small>${pre === 'fish:' ? x.where + (x.high ? ', high up' : '') : pre === 'bug:' ? (x.h[1] - x.h[0] === 24 ? 'any time' : x.h[0] > x.h[1] ? 'night' : 'day') : 'buried'}${x.s ? '<br>' + x.s.join(', ') : ''}</small>`}</div>`; }).join('') + '</div>'; };
+    $('pBody').innerHTML = '<div class="log">' + sec('Fish', FISH, 'fish:') + sec('Bugs', LOGBUGS(), 'bug:') + sec('Fossils', FOSSILS, 'fossil:') + '</div>';
   } else {
     ensureTasks();
-    $('pBody').innerHTML = G.state < S.FREE ? '<p class="sub">Maple will put up a notice board once you’ve settled in.</p>' : `<p class="sub">New tasks every day. Rewards are paid right away.</p>` + G.tasks.map(t => `<div class="task${t.done ? ' done' : ''}"><b><span>${esc(t.t)}</span><span>${t.done ? 'Done!' : '+' + t.rw}</span></b><div class="bar"><i style="width:${t.p / t.n * 100}%"></i></div><small>${t.k === 'sell' ? t.p.toLocaleString() : t.p} / ${t.k === 'sell' ? t.n.toLocaleString() : t.n}</small></div>`).join('');
+    const evs = EV.map(e => `<div class="task"><b><span>${esc(e.name)}</span></b><small>${esc(e.desc)}</small></div>`).join('') || '<p class="sub">No special events today.</p>';
+    const tk = G.state < S.FREE ? '<p class="sub">Maple will put up a notice board once you’ve settled in.</p>' : G.tasks.map(t => `<div class="task${t.done ? ' done' : ''}"><b><span>${esc(t.t)}</span><span>${t.done ? 'Done!' : '+' + t.rw}</span></b><div class="bar"><i style="width:${t.p / t.n * 100}%"></i></div><small>${t.k === 'sell' ? t.p.toLocaleString() : t.p} / ${t.k === 'sell' ? t.n.toLocaleString() : t.n}</small></div>`).join('');
+    $('pBody').innerHTML = `<div class="log"><h3>${SEASON_NAME(season)} on ${esc(G.island)}</h3>${evs}<h3>Daily tasks</h3>${tk}</div>`;
   }
 }
 
@@ -775,26 +815,108 @@ $('sndBtn').onclick = () => { setSound(!snd.on); if (G) G.sound = snd.on; $('snd
 /* ======================= sky, weather ======================= */
 const SKY = [[0, '#1d2b52', 0.25, 0.55], [5, '#2c3b6e', 0.3, 0.6], [6.5, '#f7b38f', 1.2, 1], [8, '#8fd3f4', 2.2, 1.3], [17, '#8fd3f4', 2.2, 1.3], [18.6, '#f4a36c', 1.3, 1.05], [20, '#3d4580', 0.45, 0.7], [22, '#1d2b52', 0.25, 0.55], [24, '#1d2b52', 0.25, 0.55]];
 const cA = new THREE.Color(), cB = new THREE.Color(), GREY = new THREE.Color('#8794a8'); let night = 0, lastMin = -1;
-const WX = { sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffc93c"/><g stroke="#ffc93c" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g></svg>', moon: '<svg viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 13A7 7 0 0 1 15 3z" fill="#9aa8d8"/></svg>', cloud: '<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11 1 3.5 3.5 0 0 0 1 7z" fill="#b7c3d1"/></svg>', rain: '<svg viewBox="0 0 24 24"><path d="M7 14h10a4 4 0 0 0 0-8 6 6 0 0 0-11 1 3.5 3.5 0 0 0 1 7z" fill="#8f9db0"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3" stroke="#3fb8d0" stroke-width="2" stroke-linecap="round"/></svg>' };
+const WX = { sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffc93c"/><g stroke="#ffc93c" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g></svg>', moon: '<svg viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 13A7 7 0 0 1 15 3z" fill="#9aa8d8"/></svg>', cloud: '<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11 1 3.5 3.5 0 0 0 1 7z" fill="#b7c3d1"/></svg>', snow: '<svg viewBox="0 0 24 24"><path d="M7 14h10a4 4 0 0 0 0-8 6 6 0 0 0-11 1 3.5 3.5 0 0 0 1 7z" fill="#b7c3d1"/><g fill="#ffffff" stroke="#9fb2c4" stroke-width=".8"><circle cx="8" cy="19" r="1.6"/><circle cx="12" cy="21" r="1.6"/><circle cx="16" cy="19" r="1.6"/></g></svg>', rain: '<svg viewBox="0 0 24 24"><path d="M7 14h10a4 4 0 0 0 0-8 6 6 0 0 0-11 1 3.5 3.5 0 0 0 1 7z" fill="#8f9db0"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3" stroke="#3fb8d0" stroke-width="2" stroke-linecap="round"/></svg>' };
+const SEASON_NAME = x => x[0].toUpperCase() + x.slice(1);
 const weatherFor = d => { const h = hash(G ? G.seed : 1, d, 'wx') % 100; return h < 62 ? 'sun' : h < 85 ? 'cloud' : 'rain'; };
 const RAIN_N = 450, rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(RAIN_N * 6); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
 const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#d6e6f5', transparent: true, opacity: 0.55, fog: false })); rain.frustumCulled = false; scene.add(rain); rain.visible = false;
 const rainSeed = new Float32Array(RAIN_N * 3); for (let i = 0; i < RAIN_N; i++) { rainSeed[i * 3] = Math.random(); rainSeed[i * 3 + 1] = Math.random(); rainSeed[i * 3 + 2] = Math.random(); }
+const SNOW_N = 450, snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(SNOW_N * 3); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: '#ffffff', size: 3, sizeAttenuation: false, transparent: true, opacity: 0.9, fog: false, depthWrite: false })); snow.frustumCulled = false; scene.add(snow); snow.visible = false;
 const starGeo = new THREE.BufferGeometry(), starPos = []; for (let i = 0; i < 700; i++) { const a = Math.random() * 6.28, e = 0.25 + Math.random() * 1.2; starPos.push(Math.cos(a) * Math.cos(e) * 140, Math.sin(e) * 140, Math.sin(a) * Math.cos(e) * 140); }
 starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
 const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: '#ffffff', size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false })); stars.frustumCulled = false; scene.add(stars);
 function updSky(t) {
-  const d = new Date(), h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; let i = 0; while (SKY[i + 1][0] <= h) i++;
+  const d = now(), h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; let i = 0; while (SKY[i + 1][0] <= h) i++;
   const a = SKY[i], b = SKY[i + 1], k = (h - a[0]) / (b[0] - a[0]);
-  weather = playing ? weatherFor(dayNum()) : 'sun'; const wk = weather === 'rain' ? 0.5 : weather === 'cloud' ? 0.25 : 0;
+  weather = playing ? weatherFor(dayNum()) : 'sun'; if (weather === 'rain' && season === 'winter') weather = 'snow'; const wk = weather === 'rain' ? 0.5 : weather === 'cloud' || weather === 'snow' ? 0.28 : 0;
   cA.set(a[1]); cB.set(b[1]); scene.background.copy(cA).lerp(cB, k).lerp(GREY.clone().multiplyScalar(0.4 + 0.6 * (a[2] + (b[2] - a[2]) * k) / 2.2), wk); scene.fog.color.copy(scene.background);
   scene.fog.near = weather === 'rain' ? 22 : 34; scene.fog.far = weather === 'rain' ? 62 : 82;
   const si = a[2] + (b[2] - a[2]) * k; sun.intensity = si * (1 - wk * 0.6); hemi.intensity = (a[3] + (b[3] - a[3]) * k) * (1 - wk * 0.25); night = 1 - Math.min(1, (si - 0.25) / 1.6);
   sun.color.set(night > 0.6 ? '#a9b8ff' : '#fff1d6'); hemi.groundColor.set(night > 0.6 ? '#3a4a6a' : '#7a9a5a');
   stars.material.opacity = Math.max(0, night - 0.4) * 1.4 * (weather === 'rain' ? 0 : weather === 'cloud' ? 0.4 : 1); stars.position.set(camera.position.x, 0, camera.position.z);
-  rain.visible = weather === 'rain' && playing; setRain(rain.visible ? 1 : 0);
+  rain.visible = weather === 'rain' && playing; setRain(rain.visible ? 1 : 0); snow.visible = weather === 'snow' && playing;
+  if (snow.visible) { const c = cam.look; for (let j = 0; j < SNOW_N; j++) { const s0 = rainSeed[j * 3], s1 = rainSeed[j * 3 + 1], s2 = rainSeed[j * 3 + 2]; snowPos[j * 3] = c.x + (s0 - 0.5) * 34 + Math.sin(t * 0.8 + s2 * 9) * 0.6; snowPos[j * 3 + 1] = 13 - ((t * 1.8 + s2 * 13) % 13); snowPos[j * 3 + 2] = c.z + (s1 - 0.5) * 30 + 4; } snowGeo.attributes.position.needsUpdate = true; }
   if (rain.visible) { const c = cam.look; for (let j = 0; j < RAIN_N; j++) { const x = c.x + (rainSeed[j * 3] - 0.5) * 34, z = c.z + (rainSeed[j * 3 + 1] - 0.5) * 30 + 4, y = 14 - ((t * 16 + rainSeed[j * 3 + 2] * 14) % 14); rainPos.set([x, y, z, x + 0.06, y - 0.7, z], j * 6); } rainGeo.attributes.position.needsUpdate = true; }
-  const m = d.getMinutes(); if (m !== lastMin) { lastMin = m; $('ctime').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); $('cdate').textContent = d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }); $('wx').innerHTML = weather === 'sun' && night > 0.6 ? WX.moon : WX[weather]; }
+  const m = d.getMinutes(); if (m !== lastMin) { lastMin = m; $('ctime').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); $('cdate').textContent = d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + SEASON_NAME(season); if (G) refreshEvents(); $('wx').innerHTML = weather === 'sun' && night > 0.6 ? WX.moon : WX[weather]; }
+}
+
+/* ======================= seasons & events ======================= */
+let decor = { tree: null, pumpkins: [] }, CON = null, star = null, starT = 4, fwT = 0; const FW = [];
+scene.add(camera); // fireworks and shooting stars ride along with the camera so they always sit in the visible sky band
+function refreshEvents() { EV = G ? eventsOn(now(), G.seed) : []; }
+function buildDecor() {
+  const C = I.CAMP;
+  if (ev('festive')) { const t = MD.festiveTree(); addW(t, C.x - 4.8, BASE, C.z + 4.3); cols.push({ x: C.x - 4.8, z: C.z + 4.3, r: 1.4 }); decor.tree = t; }
+  if (ev('halloween')) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + 0.2, x = C.x + Math.cos(a) * 6.6, z = C.z + Math.sin(a) * 6.6; if (cols.some(c => Math.hypot(c.x - x, c.z - z) < c.r + 0.5)) continue; const p = MD.pumpkin(); p.rotation.y = Math.atan2(C.x - x, C.z - z); addW(p, x, I.heightAt(x, z), z); cols.push({ x, z, r: 0.35 }); decor.pumpkins.push(p); }
+}
+const CONTEST = { fishcon: { host: 'pip', name: 'Fishing tourney', what: 'fish', tool: 'rod', spot: () => [1.6, I.DOCK.z0 - 1.6] }, bugcon: { host: 'clove', name: 'Bug-off', what: 'bugs', tool: 'net', spot: () => [I.CAMP.x + 6.2, I.CAMP.z + 5.4] } };
+const conOpen = k => playing && G && G.villOn && ev(k) && hourNow() >= 9 && hourNow() < 18;
+function hostFor(n) { for (const k in CONTEST) if (CONTEST[k].host === n.id && (conOpen(k) || (CON && CON.k === k))) return k; return null; }
+function conScore(k, pts) { if (!CON || CON.k !== k || CON.t <= 0) return; CON.score += pts; CON.n++; setTimeout(() => toast(`+${pts} points`), 300); }
+async function contestTalk(k, sv) {
+  const c = CONTEST[k];
+  if (CON && CON.k === k && CON.t > 0) { await sv(`Keep going! ${Math.ceil(CON.t)} seconds left, and ${CON.score} points so far!`); return; }
+  if (CON && CON.k === k) {
+    const prize = Math.round(CON.score * 1.2 / 10) * 10; await sv(`Time’s up! You caught ${CON.n} ${c.what} for ${CON.score} points!`);
+    setMoney(G.money + prize); sfx.coin(); await sv(`Here’s ${prize.toLocaleString()} sand dollars as your prize!`);
+    if (CON.score > (G.flags[k + 'Best'] || 0)) G.flags[k + 'Best'] = CON.score;
+    if (CON.score >= 1200 && !G.flags[k + 'Trophy'] && addItem('trophy')) { G.flags[k + 'Trophy'] = 1; sfx.fanfare(); await sv('That’s champion stuff! This golden trophy is yours!'); }
+    CON = null; $('con').hidden = true; return;
+  }
+  const ch = await sv(`Welcome to the ${c.name}! You get three minutes to catch as many ${c.what} as you can. Bigger and rarer ones score more!${G.flags[k + 'Best'] ? ` Your best is ${G.flags[k + 'Best']} points.` : ''}`, ['Let’s go!', 'Maybe later']);
+  if (ch !== 0) return;
+  if (!count(c.tool)) { await sv(`You’ll need ${/^[aeiou]/i.test(ITEMS[c.tool].name) ? 'an' : 'a'} ${ITEMS[c.tool].name.toLowerCase()} first!`); return; }
+  setTool(c.tool); CON = { k, t: 180, score: 0, n: 0 }; $('con').hidden = false; sfx.fanfare(); await sv('Ready… set… GO!');
+}
+function updContest(dt) {
+  if (!CON) return; const c = CONTEST[CON.k];
+  if (CON.t > 0) { CON.t -= dt; if (CON.t <= 0) { CON.t = 0; sfx.fanfare(); const h = npcs.find(n => n.id === c.host); bubble(h, 'Time’s up! Come and see me for your score!'); } }
+  const m = Math.floor(CON.t / 60), sec = Math.floor(CON.t % 60);
+  $('con').textContent = CON.t > 0 ? `${c.name} · ${m}:${String(sec).padStart(2, '0')} · ${CON.score} pts` : `${c.name} · finished! See ${c.host === 'pip' ? 'Pip' : 'Clove'}`;
+}
+function launchFW() {
+  const n = 90, pos = new Float32Array(n * 3), vel = new Float32Array(n * 3), x = R2(-14, 14), y0 = -2, z = -R2(38, 46);
+  for (let i = 0; i < n; i++) pos.set([x, y0, z], i * 3);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({ color: new THREE.Color().setHSL(Math.random(), 0.85, 0.62), size: 3, sizeAttenuation: false, transparent: true, depthWrite: false, depthTest: false, fog: false, blending: THREE.AdditiveBlending });
+  const p = new THREE.Points(g, m); p.frustumCulled = false; p.renderOrder = 5; camera.add(p); FW.push({ p, g, pos, vel, n, y: y0, top: R2(9, 12.5), t: 0, boom: false }); sfx.whistle();
+}
+function updFW(dt) {
+  const h = hourNow(), on = playing && ((ev('newyear') && (h >= 18 || h < 3)) || (ev('fireworks') && h >= 19));
+  if (on) { fwT -= dt; if (fwT <= 0) { fwT = R2(0.8, 2); launchFW(); } }
+  for (let i = FW.length - 1; i >= 0; i--) {
+    const f = FW[i]; f.t += dt;
+    if (!f.boom) { f.y += dt * 9; for (let k = 0; k < f.n; k++) f.pos[k * 3 + 1] = f.y; if (f.y >= f.top) { f.boom = true; f.t = 0; f.p.material.size = 4.5; for (let k = 0; k < f.n; k++) { const u = Math.random() * 2 - 1, a = Math.random() * 6.283, r = Math.sqrt(1 - u * u), sp = R2(2.4, 3.4); f.vel.set([Math.cos(a) * r * sp, u * sp, Math.sin(a) * r * sp * 0.4], k * 3); } sfx.boom(); } }
+    else { for (let k = 0; k < f.n; k++) { f.vel[k * 3 + 1] -= 1.6 * dt; f.pos[k * 3] += f.vel[k * 3] * dt; f.pos[k * 3 + 1] += f.vel[k * 3 + 1] * dt; f.pos[k * 3 + 2] += f.vel[k * 3 + 2] * dt; } f.p.material.opacity = Math.max(0, 1 - f.t / 2.4);
+      if (f.t > 2.5) { camera.remove(f.p); f.g.dispose(); f.p.material.dispose(); FW.splice(i, 1); continue; } }
+    f.g.attributes.position.needsUpdate = true;
+  }
+}
+function updStar(dt) {
+  const h = hourNow(), on = playing && ev('meteor') && (h >= 19 || h < 4) && weather !== 'rain' && weather !== 'snow';
+  if (star) {
+    star.t += dt; const k = star.t / 1.3, hx = star.x + star.dx * k * 34, hy = star.y - k * 7, tx = hx - star.dx * 6, ty = hy + 1.3;
+    star.l.geometry.attributes.position.array.set([hx, hy, -80, tx, ty, -80]); star.l.geometry.attributes.position.needsUpdate = true; star.l.material.opacity = Math.min(1, Math.sin(Math.min(1, k) * Math.PI) * 1.6);
+    if (k >= 1) { camera.remove(star.l); star.l.geometry.dispose(); star = null; starT = R2(4, 10); }
+    return;
+  }
+  if (!on) return; starT -= dt; if (starT > 0) return;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -80, 0, 0, -80], 3));
+  const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: '#fff6c8', transparent: true, fog: false, depthTest: false })); l.frustumCulled = false; l.renderOrder = 5; camera.add(l);
+  const dx = Math.random() < 0.5 ? 1 : -1; star = { l, x: -dx * R2(6, 22), y: R2(22, 26), dx, t: 0, wished: false };
+  if (!G.flags.wishHint) { G.flags.wishHint = 1; bubble(maple, 'A shooting star! Quick, make a wish!'); }
+}
+function updEvents(dt, t) {
+  if (decor.tree) for (const l of decor.tree.userData.lights) l.visible = ((Math.floor(t * 2) + l.userData.blink) % 3) !== 0;
+  updFW(dt); updStar(dt); updContest(dt);
+}
+function updHosts() {
+  for (const n of npcs) {
+    const k = hostFor(n); if (!k) { if (n.base) n.home = n.base; n.hosting = false; continue; }
+    const [hx, hz] = CONTEST[k].spot(); n.home = { x: hx, z: hz }; n.hosting = true; const P = n.g.position, far = Math.hypot(P.x - hx, P.z - hz);
+    if (far > 1.5 && !n.talking && !n.walk) { if (Math.hypot(player.position.x - hx, player.position.z - hz) > 22 && Math.hypot(player.position.x - P.x, player.position.z - P.z) > 22) P.set(hx, I.heightAt(hx, hz), hz); else n.walk = { x: hx, z: hz, sp: 2.4 }; }
+  }
 }
 
 /* ======================= per-frame ======================= */
@@ -861,15 +983,16 @@ function updHint(dt) {
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 function useIsland(seed) { I = genIsland(seed); buildWorld(); maple = makeNPC(MAPLE, mapleSpot().x, mapleSpot().z); maple.name = 'Maple'; maple.color = '#e8834f'; }
+document.querySelectorAll('#hemi button').forEach(b => b.onclick = () => { if (pickHemi === b.dataset.h) return; pickHemi = b.dataset.h; document.querySelectorAll('#hemi button').forEach(x => x.classList.toggle('on', x === b)); useIsland(I.seed); showPick(); });
 function showPick() {
   $('title').hidden = true; $('pick').hidden = false;
-  const s = I.stats, ch = [`Native fruit: ${I.fruit.name}`, `${s.falls || 'No'} waterfall${s.falls === 1 ? '' : 's'}`, `${s.ponds} pond${s.ponds === 1 ? '' : 's'}`, `${s.bridges} bridge${s.bridges === 1 ? '' : 's'}`, s.high ? 'Three cliff levels' : 'Two cliff levels', `${s.ramps} slopes`];
+  const s = I.stats, ch = [`Native fruit: ${I.fruit.name}`, `${s.falls || 'No'} waterfall${s.falls === 1 ? '' : 's'}`, `${s.ponds} pond${s.ponds === 1 ? '' : 's'}`, `${s.bridges} bridge${s.bridges === 1 ? '' : 's'}`, s.high ? 'Three cliff levels' : 'Two cliff levels', `${s.ramps} slopes`, `${SEASON_NAME(season)} right now`];
   $('pickStats').innerHTML = ch.map(c => `<span>${esc(c)}</span>`).join(''); $('pickName').value = I.name;
   drawMap($('pickMap'), I, [{ x: I.CAMP.x, z: I.CAMP.z, col: '#e8834f', label: 'Camp' }]);
 }
 $('rerollBtn').onclick = () => { $('rerollBtn').disabled = true; $('rerollBtn').textContent = 'Shaping…'; setTimeout(() => { useIsland((Math.random() * 2 ** 31) >>> 0); showPick(); $('rerollBtn').disabled = false; $('rerollBtn').textContent = 'Another island'; }, 30); };
 $('liveBtn').onclick = () => {
-  initAudio(); G = fresh(I.seed); G.island = ($('pickName').value.trim() || I.name).replace(/[<>{}]/g, '').slice(0, 18); G.sound = snd.on; D.vars.island = G.island; D.vars.fruit = I.fruit.name.toLowerCase();
+  initAudio(); G = fresh(I.seed); G.hemi = pickHemi; G.island = ($('pickName').value.trim() || I.name).replace(/[<>{}]/g, '').slice(0, 18); G.sound = snd.on; D.vars.island = G.island; D.vars.fruit = I.fruit.name.toLowerCase();
   world.userData.used = 1; $('pick').hidden = true; G.px = 0; G.pz = I.DOCK.z1 - 1; restoreWorld(); begin(); intro();
 };
 function begin() { player.visible = true; $('title').hidden = true; $('hud').hidden = false; playing = true; setMoney(G.money); setTool(curTool()); $('sndBtn').textContent = snd.on ? 'Sound on' : 'Sound off'; updateNote(); }
@@ -886,6 +1009,7 @@ $('contBtn').onclick = () => {
   player.position.set(x, I.heightAt(x, z), z); restoreWorld();
   U.curve.value = 0.0035; cam.mode = 'follow'; begin();
   setTimeout(() => bubble(maple, G.name ? `Welcome back, ${G.name}!` : 'Welcome back!'), 900);
+  setTimeout(() => { if (G.flags.starNews) { G.flags.starNews = 0; bubble(maple, 'Star fragments washed up on the beach after last night’s wishes!', 6000); } else if (EV.length && G.state >= S.FREE) bubble(maple, `${EV[0].name}! ${EV[0].desc}`, 6500); }, 5600);
 };
 setInterval(() => { if (playing && !busy) save(); }, 15000);
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing) save(); });
@@ -900,7 +1024,7 @@ let last = performance.now(), T = 0;
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.05 * TEST.speed, (now - last) / 1000 * TEST.speed); last = now; T += dt; U.time.value = T;
   updTweens(dt); updSky(T);
-  if (I) { updPlayer(dt, T); updNPCs(dt, T); updWorld(dt, T); updFishing(dt); updShadows(dt); updBugs(dt, T, pSpeed); updSpawns(dt); updPlacing(); updCamera(dt, T); updAct(); updBubble(); updHint(dt); }
+  if (I) { updPlayer(dt, T); updNPCs(dt, T); updWorld(dt, T); updFishing(dt); updShadows(dt); updBugs(dt, T, pSpeed); updSpawns(dt); updEvents(dt, T); updHosts(); updPlacing(); updCamera(dt, T); updAct(); updBubble(); updHint(dt); }
   updDlg(dt); renderer.render(scene, camera);
 });
-window.__game = { TEST, startPlacing, placeSpot, confirmPlace, talkMaple, swingNet, cast, castSpot, useIsland, get G() { return G; }, get I() { return I; }, player, get maple() { return maple; }, trees: () => trees, rocks: () => rocks, pickups: () => pickups, bugs: () => bugs, shadows: () => shadows, digSpots: () => digSpots, npcs: () => npcs, S, act, openPanel, closePanel, setTool, addItem, setPos: (x, z) => player.position.set(x, I.heightAt(x, z), z), get F() { return F; }, cliffCheck, findTarget, get panel() { return panel; } };
+window.__game = { get EV() { return EV; }, get CON() { return CON; }, set CON(v) { CON = v; }, get star() { return star; }, get season() { return season; }, TEST, startPlacing, placeSpot, confirmPlace, talkMaple, swingNet, cast, castSpot, useIsland, get G() { return G; }, get I() { return I; }, player, get maple() { return maple; }, trees: () => trees, rocks: () => rocks, pickups: () => pickups, bugs: () => bugs, shadows: () => shadows, digSpots: () => digSpots, npcs: () => npcs, S, act, openPanel, closePanel, setTool, addItem, setPos: (x, z) => player.position.set(x, I.heightAt(x, z), z), get F() { return F; }, cliffCheck, findTarget, get panel() { return panel; } };

@@ -2,11 +2,16 @@
 import { THREE, M, B, mesh } from './core.js';
 const G = THREE;
 
-export function makeTree(fruitCol, s, r) {
+const LEAVES = { spring: ['#6cc062', '#78c96b', '#63b85c'], summer: ['#5fae5a', '#69bb62', '#57a454'], autumn: ['#e58a3a', '#d9603b', '#e8b13a', '#c9a13a'], winter: ['#4f8f5a', '#5a9a63', '#4a8754'] };
+const BLOSSOM = ['#f6b7cf', '#f9c9da', '#f2a6c2'];
+export function makeTree(fruitCol, s, r, season = 'summer') {
   const g = new G.Group(); g.add(mesh(new G.CylinderGeometry(0.14, 0.2, 1.2, 6), M('#8a5a34'), 0, 0.6, 0));
   const can = new G.Group(); can.position.y = 1.15; g.add(can);
-  const green = ['#5fae5a', '#69bb62', '#57a454'];
-  [[0, 0.5, 0, 0.9], [0.38, 0.95, 0.12, 0.66], [-0.36, 0.88, -0.16, 0.62], [0.05, 1.3, -0.05, 0.5]].forEach((b, i) => can.add(mesh(new G.IcosahedronGeometry(b[3], 0), M(green[i % 3]), b[0], b[1], b[2])));
+  const green = season === 'spring' && r() < 0.35 ? BLOSSOM : LEAVES[season], au = season === 'autumn';
+  [[0, 0.5, 0, 0.9], [0.38, 0.95, 0.12, 0.66], [-0.36, 0.88, -0.16, 0.62], [0.05, 1.3, -0.05, 0.5]].forEach((b, i) => {
+    can.add(mesh(new G.IcosahedronGeometry(b[3], 0), M(au ? green[(r() * green.length) | 0] : green[i % 3]), b[0], b[1], b[2]));
+    if (season === 'winter') { const cap = mesh(new G.IcosahedronGeometry(b[3] * 0.82, 0), M('#f4f8fb'), b[0], b[1] + b[3] * 0.42, b[2]); cap.scale.y = 0.45; can.add(cap); }
+  });
   const fr = [];
   if (fruitCol) [[0.55, 0.3, 0.6], [-0.5, 0.5, 0.55], [0.1, 0.05, 0.85]].forEach(p => { const f = mesh(new G.SphereGeometry(0.14, 10, 8), M(fruitCol, 1), ...p); can.add(f); fr.push(f); });
   g.scale.setScalar(s); g.rotation.y = r() * 6.28; return { g, can, fr };
@@ -106,6 +111,12 @@ export function furnMesh(id) {
   if (id === 'fence') { for (const x of [-0.5, 0.5]) g.add(mesh(new G.BoxGeometry(0.1, 0.8, 0.1), d, x, 0.4, 0)); g.add(mesh(new G.BoxGeometry(1.1, 0.08, 0.06), M('#c49a6a'), 0, 0.55, 0), mesh(new G.BoxGeometry(1.1, 0.08, 0.06), M('#c49a6a'), 0, 0.3, 0)); }
   if (id === 'lantern') { g.add(mesh(new G.CylinderGeometry(0.05, 0.07, 1.3, 6), M('#55606b'), 0, 0.65, 0), mesh(new G.BoxGeometry(0.3, 0.36, 0.3), B('#ffd34d', 1), 0, 1.45, 0), mesh(new G.ConeGeometry(0.25, 0.18, 4), M('#55606b'), 0, 1.72, 0)); const h = mesh(new G.SphereGeometry(0.6, 10, 8), B('#ffe08a', 0.12), 0, 1.45, 0); h.userData.halo = 1; g.add(h); }
   if (id === 'firepit') { for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; g.add(mesh(new G.DodecahedronGeometry(0.14, 0), M('#9aa3a8'), Math.cos(a) * 0.42, 0.06, Math.sin(a) * 0.42)); } const f = mesh(new G.ConeGeometry(0.22, 0.55, 6), B('#ff8a3d'), 0, 0.3, 0); f.userData.flame = 1; g.add(f); g.add(mesh(new G.ConeGeometry(0.12, 0.35, 6), B('#ffd34d'), 0, 0.28, 0.02)); }
+  if (id === 'blossomlamp') { g.add(mesh(new G.CylinderGeometry(0.05, 0.07, 1.1, 6), M('#8a5a34'), 0, 0.55, 0), mesh(new G.SphereGeometry(0.3, 12, 10), B('#f9c9da', 1), 0, 1.25, 0)); const h = mesh(new G.SphereGeometry(0.65, 10, 8), B('#ffd6e6', 0.12), 0, 1.25, 0); g.add(h); }
+  if (id === 'icelamp') { g.add(mesh(new G.BoxGeometry(0.4, 0.7, 0.4), B('#cdeefe', 0.9), 0, 0.45, 0), mesh(new G.BoxGeometry(0.2, 0.3, 0.2), B('#ffffff', 1), 0, 0.45, 0), mesh(new G.SphereGeometry(0.6, 10, 8), B('#cdeefe', 0.12), 0, 0.5, 0)); }
+  if (id === 'snowman') { g.add(mesh(new G.SphereGeometry(0.38, 14, 10), M('#ffffff', 1), 0, 0.36, 0), mesh(new G.SphereGeometry(0.26, 14, 10), M('#ffffff', 1), 0, 0.92, 0)); const n = mesh(new G.ConeGeometry(0.05, 0.22, 6), M('#f08a30', 1), 0, 0.92, 0.32); n.rotation.x = Math.PI / 2; g.add(n); for (const x of [-0.09, 0.09]) g.add(mesh(new G.SphereGeometry(0.03, 6, 4), M('#2b2230', 1), x, 1.0, 0.23)); for (const s2 of [-1, 1]) { const a = mesh(new G.CylinderGeometry(0.02, 0.02, 0.5, 4), M('#7a5232'), s2 * 0.5, 0.65, 0); a.rotation.z = s2 * 1.0; g.add(a); } g.add(mesh(new G.CylinderGeometry(0.2, 0.2, 0.22, 10), M('#3a3a4a', 1), 0, 1.25, 0)); }
+  if (id === 'leafpile') { const m = mesh(new G.SphereGeometry(0.6, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M('#e2702f')); m.scale.y = 0.5; g.add(m); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; g.add(mesh(new G.IcosahedronGeometry(0.1, 0), M(i % 2 ? '#f0a33a' : '#d9603b'), Math.cos(a) * 0.55, 0.05, Math.sin(a) * 0.55)); } }
+  if (id === 'shelllamp') { g.add(mesh(new G.CylinderGeometry(0.05, 0.07, 1.0, 6), M('#8a5a34'), 0, 0.5, 0)); const sh = mesh(new G.SphereGeometry(0.32, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), B('#ffd27a', 1), 0, 1.0, 0); g.add(sh); g.add(mesh(new G.SphereGeometry(0.6, 10, 8), B('#ffe6a8', 0.12), 0, 1.05, 0)); }
+  if (id === 'trophy') { g.add(mesh(new G.BoxGeometry(0.5, 0.25, 0.5), M('#8a5a34'), 0, 0.12, 0), mesh(new G.CylinderGeometry(0.06, 0.06, 0.3, 6), M('#f2c230', 1), 0, 0.4, 0), mesh(new G.CylinderGeometry(0.25, 0.1, 0.35, 10), M('#f2c230', 1), 0, 0.72, 0)); }
   if (id === 'planter') { g.add(mesh(new G.BoxGeometry(1, 0.35, 0.5), M('#d98c5f'), 0, 0.18, 0)); ['#ff8fa3', '#ffd34d', '#b48cff', '#ffffff'].forEach((c, i) => g.add(mesh(new G.IcosahedronGeometry(0.11, 0), M(c), -0.36 + i * 0.24, 0.45, 0))); }
   return g;
 }
@@ -127,6 +138,8 @@ export function bugMesh(b) {
   else if (b.shape === 'glow') { g.add(mesh(new G.SphereGeometry(0.06, 8, 6), B(b.col, 1)), mesh(new G.SphereGeometry(0.2, 8, 6), B(b.col, 0.25))); }
   else if (b.shape === 'stick') { const s = mesh(new G.CylinderGeometry(0.02, 0.02, 0.35, 5), c); s.rotation.z = Math.PI / 2; g.add(s); }
   else if (b.shape === 'crab') { g.add(mesh(new G.SphereGeometry(0.13, 8, 6), M('#d8c2a0', 1), 0, 0.12, -0.04), mesh(new G.SphereGeometry(0.1, 8, 6), c, 0, 0.06, 0.06)); }
+  else if (b.shape === 'petal') { const p = mesh(new G.CircleGeometry(0.09, 6), B(b.col, 0.95)); p.scale.x = 0.6; g.add(p); }
+  else if (b.shape === 'flake') { for (let i = 0; i < 3; i++) { const a = mesh(new G.BoxGeometry(0.22, 0.025, 0.025), B('#ffffff', 0.95)); a.rotation.z = i * Math.PI / 3; g.add(a); } g.add(mesh(new G.SphereGeometry(0.14, 8, 6), B('#dff2ff', 0.25))); }
   else { const s = mesh(new G.SphereGeometry(b.shape === 'hopper' ? 0.07 : 0.09, 8, 6), c); s.scale.set(1, 0.7, b.shape === 'hopper' ? 1.8 : 1.3); g.add(s); }
   return g;
 }
@@ -139,3 +152,20 @@ export function flowerMesh(col, stage) {
   return g;
 }
 export function saplingMesh(stage) { const g = new G.Group(); const h = 0.3 + stage * 0.35; g.add(mesh(new G.CylinderGeometry(0.03 + stage * 0.02, 0.05 + stage * 0.03, h, 5), M('#8a5a34'), 0, h / 2, 0), mesh(new G.IcosahedronGeometry(0.2 + stage * 0.2, 0), M('#69bb62'), 0, h + 0.1, 0)); return g; }
+
+/* ---------- event decorations ---------- */
+export function festiveTree() {
+  const g = new G.Group(); g.add(mesh(new G.CylinderGeometry(0.18, 0.25, 0.8, 6), M('#7a5232'), 0, 0.4, 0));
+  [[1.4, 1.6, 1.2], [1.1, 1.4, 2.1], [0.75, 1.2, 2.9]].forEach(([r, h, y]) => g.add(mesh(new G.ConeGeometry(r, h, 8), M('#3f8f56'), 0, y, 0)));
+  const lights = []; const cols = ['#ff5a5a', '#ffd34d', '#6ad0ff', '#ff8fd0', '#8affa0'];
+  for (let i = 0; i < 26; i++) { const t = i / 26, a = t * Math.PI * 7, y = 0.9 + t * 2.6, r = 1.35 * (1 - t * 0.78); const l = mesh(new G.SphereGeometry(0.07, 6, 4), B(cols[i % 5], 1), Math.cos(a) * r, y, Math.sin(a) * r); l.userData.blink = i; g.add(l); lights.push(l); }
+  const st = mesh(new G.OctahedronGeometry(0.26, 0), B('#ffe27a', 1), 0, 3.75, 0); g.add(st);
+  for (let i = 0; i < 4; i++) { const p = mesh(new G.BoxGeometry(0.4, 0.3, 0.4), M(cols[i]), Math.cos(i * 1.6) * 1.2, 0.15, Math.sin(i * 1.6) * 1.2); p.rotation.y = i; g.add(p); }
+  g.userData.lights = lights; return g;
+}
+export function pumpkin() {
+  const g = new G.Group(); const b = mesh(new G.SphereGeometry(0.32, 12, 8), M('#f08a30', 1), 0, 0.28, 0); b.scale.y = 0.8; g.add(b);
+  g.add(mesh(new G.CylinderGeometry(0.04, 0.05, 0.14, 5), M('#5a7a34'), 0, 0.58, 0));
+  for (const x of [-0.11, 0.11]) g.add(mesh(new G.ConeGeometry(0.06, 0.08, 3), B('#ffe08a', 1), x, 0.34, 0.29));
+  const m = mesh(new G.BoxGeometry(0.2, 0.05, 0.02), B('#ffe08a', 1), 0, 0.2, 0.3); g.add(m); return g;
+}

@@ -14,8 +14,10 @@ export function genIsland(seed) {
 
 function tryGen(seed, force) {
   const r = mulberry(seed || 1), R = (a, b) => a + (b - a) * r();
-  const HA = [2, 3, 4, 5, 7, 9, 13].map(k => [k, k <= 3 ? R(1.5, 4.2) : k <= 7 ? R(0.7, 2.3) : R(0.3, 1.0), r() * 6.2832]);
-  const Rf = a => { let s = 49; for (const h of HA) s += h[1] * Math.sin(h[0] * a + h[2]); return s; };
+  // Rounded-square coastline (same area as before) with a gentle wobble, so islands read as tidy and Animal-Crossing-like.
+  const SP = R(3, 4.2), R0 = 45 + (4 - SP) * 1.2, rot = R(-0.12, 0.12);
+  const HA = [2, 3, 5, 7, 11].map(k => [k, k <= 3 ? R(0.5, 1.6) : k <= 7 ? R(0.25, 0.9) : R(0.1, 0.35), r() * 6.2832]);
+  const Rf = a => { const b = a + rot; let s = R0 / Math.pow(Math.abs(Math.cos(b)) ** SP + Math.abs(Math.sin(b)) ** SP, 1 / SP); for (const h of HA) s += h[1] * Math.sin(h[0] * a + h[2]); return s; };
   const sd = (x, z) => Rf(Math.atan2(z, x)) - Math.hypot(x, z);
   const SHORE_Z = Rf(Math.PI / 2);
   const DOCK = { x0: -1, x1: 1, z0: SHORE_Z - 2.4, z1: SHORE_Z + 6.5, y: 0.32 };
@@ -29,11 +31,22 @@ function tryGen(seed, force) {
     if (w === 1) { if (d < 13) v -= (13 - d) * 0.3; if (c < 17) v -= (17 - c) * 0.3; return v - t1; }
     if (d < 24) v -= (24 - d) * 0.3; if (c < 25) v -= (25 - c) * 0.3; return v - t2;
   }
-  function Lf(x, z, w) {
-    const v = vf(x, z, w); if (v > 0.3) return 1; if (v < -0.3) return 0;
-    const e = 0.25, gx = (vf(x + e, z, w) - vf(x - e, z, w)) / (2 * e), gz = (vf(x, z + e, w) - vf(x, z - e, w)) / (2 * e);
-    return sm(v / Math.max(0.015, Math.hypot(gx, gz)) / 0.5 + 0.5);
+  // Cliff tiers live on a 2.5-unit grid, cleaned up with a majority filter, so cliffs run in straight lines and 45-degree corners.
+  const CS = 2.5, G0 = -70, GN = Math.ceil(140 / CS);
+  function grid(w) {
+    let g = new Uint8Array(GN * GN);
+    for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) g[j * GN + i] = vf(G0 + (i + 0.5) * CS, G0 + (j + 0.5) * CS, w) > 0 ? 1 : 0;
+    for (let it = 0; it < 3; it++) { const o = new Uint8Array(GN * GN); for (let j = 1; j < GN - 1; j++) for (let i = 1; i < GN - 1; i++) { let n = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) n += g[(j + b) * GN + i + a]; o[j * GN + i] = n >= 5 ? 1 : 0; } g = o; }
+    return g;
   }
+  const GR1 = grid(1), GR2 = grid(2);
+  for (let j = 1; j < GN - 1; j++) for (let i = 1; i < GN - 1; i++) if (GR2[j * GN + i]) { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (!GR1[(j + b) * GN + i + a]) GR2[j * GN + i] = 0; }
+  function occ(g, x, z) {
+    const u = (x - G0) / CS - 0.5, v = (z - G0) / CS - 0.5, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+    const s = (a, b) => (a < 0 || b < 0 || a >= GN || b >= GN) ? 0 : g[b * GN + a];
+    return (s(i, j) * (1 - fu) + s(i + 1, j) * fu) * (1 - fv) + (s(i, j + 1) * (1 - fu) + s(i + 1, j + 1) * fu) * fv;
+  }
+  const Lf = (x, z, w) => sm((occ(w === 1 ? GR1 : GR2, x, z) - 0.5) / 0.16 + 0.5);
   const lv = (x, z) => { if (sd(x, z) < 9) return [0, 0]; const L1 = Lf(x, z, 1); return [L1, L1 < 0.001 ? 0 : Math.min(L1, Lf(x, z, 2))]; };
   const band = q => (q[0] > 0.03 && q[0] < 0.97) || (q[1] > 0.03 && q[1] < 0.97);
   const tierOf = q => (q[0] > 0.5) + (q[1] > 0.5);
@@ -60,13 +73,18 @@ function tryGen(seed, force) {
     if (!S) continue;
     const am = r() * 6.2832, diff = Math.abs(Math.atan2(Math.sin(am - Math.PI / 2), Math.cos(am - Math.PI / 2)));
     if (diff < 1.05) continue;
-    const mr = Rf(am) + 5, Mx = Math.cos(am) * mr, Mz = Math.sin(am) * mr;
-    const N = Math.ceil(Math.hypot(Mx - S[0], Mz - S[1]) / 0.9), px = -(Mz - S[1]), pz = Mx - S[0], pl = Math.hypot(px, pz), amp = R(3, 7), k = R(1.2, 2.6), ph = r() * 6.28;
+    const mr = Rf(am), Mx = Math.cos(am) * mr, Mz = Math.sin(am) * mr, dx = Mx - S[0], dz = Mz - S[1], fr = R(0.3, 0.65);
+    const xMain = Math.abs(dx) > Math.abs(dz);
+    let way = xMain ? [S, [S[0] + dx * fr, S[1]], [S[0] + dx * fr, Mz], [Mx, Mz], [Mx + Math.sign(dx) * 8, Mz]] : [S, [S[0], S[1] + dz * fr], [Mx, S[1] + dz * fr], [Mx, Mz], [Mx, Mz + Math.sign(dz) * 8]];
+    { const o = [way[0]]; for (let i = 1; i < way.length - 1; i++) { const a = way[i - 1], b = way[i], c = way[i + 1], la = Math.min(4, Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.5), lc = Math.min(4, Math.hypot(c[0] - b[0], c[1] - b[1]) / 2.5), da = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dc = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1;
+      o.push([b[0] - (b[0] - a[0]) / da * la, b[1] - (b[1] - a[1]) / da * la], [b[0] + (c[0] - b[0]) / dc * lc, b[1] + (c[1] - b[1]) / dc * lc]); } o.push(way[way.length - 1]); way = o; }
+    const samp = []; for (let i = 0; i < way.length - 1; i++) { const a = way[i], b = way[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.9)); for (let k = 0; k < n; k++) samp.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); }
+    samp.push(way[way.length - 1]); const N = samp.length - 1;
     const pts = [], ys = [], hw = [];
     for (let i = 0; i <= N; i++) {
-      const t = i / N, w = Math.sin(t * Math.PI * k + ph) * amp * Math.sin(t * Math.PI), x = lerp(S[0], Mx, t) + px / pl * w, z = lerp(S[1], Mz, t) + pz / pl * w;
+      const t = i / N, [x, z] = samp[i];
       const y = Math.min(ys.length ? ys[ys.length - 1] : 99, baseH(x, z) - 0.12);
-      pts.push([x, z]); ys.push(Math.max(-0.1, y)); hw.push(1.15 + 0.9 * sm((t - 0.72) / 0.28));
+      pts.push([x, z]); ys.push(Math.max(-0.1, y)); hw.push(1.25 + 0.6 * sm((t - 0.8) / 0.2));
       if (sd(x, z) < -3) break;
     }
     const bad = pts.some(([x, z]) => cd(x, z) < 12 || (Math.abs(x) < 4 && z > CAMP.z - 2) || PONDS.some(p => Math.hypot(x - p[0], z - p[1]) < p[2] + 4));
@@ -178,8 +196,15 @@ const WATER = bend(new THREE.MeshLambertMaterial({ color: '#3fb8d0', transparent
 const RIVER = bend(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
 export { WATER };
 const C = s => new THREE.Color(s);
+const PAL = {
+  spring: [['#86d06c', '#78c662'], ['#92d676', '#84cb6a'], ['#9fdc82', '#91d175']],
+  summer: [['#7cc66a', '#6db85e'], ['#88ce71', '#79c165'], ['#96d57c', '#88c96d']],
+  autumn: [['#a8b85a', '#98a94e'], ['#b4bf62', '#a5b256'], ['#c0c56b', '#b2b95f']],
+  winter: [['#eef4f6', '#e2ecf0'], ['#f3f7f9', '#e8f0f3'], ['#f7fafb', '#edf3f6']],
+};
+export function setSeasonPalette(season) { COL.t = PAL[season].map(p => p.map(C)); }
 const COL = {
-  t: [[C('#7cc66a'), C('#6db85e')], [C('#88ce71'), C('#79c165')], [C('#96d57c'), C('#88c96d')]],
+  t: PAL.summer.map(p => p.map(C)), plaza: C('#dcc9a0'), plaza2: C('#cfbb90'),
   sand: C('#f5e4b4'), wet: C('#e2cc8e'), edge: C('#c9a874'), sea: C('#b9d6a8'), ramp: C('#d9bd8c'), bank: C('#d8c48f'), bed: C('#93b59c'), cliff: C('#b08b5e'), cliff2: C('#9c7a50'),
 };
 function classify(I, x, z, c) {
@@ -189,6 +214,7 @@ function classify(I, x, z, c) {
   if (d < 4) { const rv = I.riverQ(x, z); return c.copy(rv && rv.d < rv.hw ? COL.wet : COL.sand); }
   if (d < 4.6) return c.copy(COL.edge);
   if (I.rampQ(x, z) !== null) return c.copy(COL.ramp);
+  const pd = Math.hypot(x - I.CAMP.x, z - I.CAMP.z); if (pd < 7.5) return c.copy(((Math.floor(x / 1.5) + Math.floor(z / 1.5)) & 1) ? COL.plaza : COL.plaza2);
   const rv = I.riverQ(x, z); if (rv) { if (rv.d < rv.hw) return c.copy(COL.bed); if (rv.d < rv.hw + 0.7) return c.copy(COL.bank); }
   const p = I.pondQ(x, z); if (p) { if (p.d < 0) return c.copy(COL.bed); if (p.d < 0.75) return c.copy(COL.sand); }
   const t = I.tierOf(I.lv(x, z)), n = Math.sin(x * 1.7 + z * 0.3) * Math.cos(z * 1.3 - x * 0.6);

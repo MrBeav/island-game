@@ -35,6 +35,7 @@ Add `?q=low` to the URL for a lighter ground mesh on older phones.
 | `index.html` | Page shell, HUD, panels and all CSS |
 | `js/core.js` | Renderer, curved-world shader, materials, tweens, audio, dialogue, toasts |
 | `js/island.js` | Seeded island generator (coastline, 3 cliff tiers with slopes, river with waterfalls and bridges, ponds), terrain mesh, 2D map |
+| `js/events.js` | Event calendar (which events run on which dates) |
 | `js/data.js` | Items, fish, bugs, fossils, recipes, shop stock, villagers, daily tasks |
 | `js/models.js` | Every placeholder model, built from primitives. Swap these for glTF models later |
 | `js/main.js` | Game state, world population, interactions, tools, critters, UI panels, story and main loop |
@@ -52,7 +53,12 @@ Add `?q=low` to the URL for a lighter ground mesh on older phones.
 - **Maple's stall**: buy seeds, saplings, bait and tools, plus pocket and cabin upgrades; sell anything you find.
 - **Neighbours**: Bramble, Pip and Clove. They wander, chat, take gifts, make daily requests, and build friendship hearts.
 - **Phone**: island map, critter log and daily tasks.
-- **Real-time clock**, daily weather (sun, cloud, rain) and stars at night.
+- **Real-time clock**, daily weather (sun, cloud, rain, snow in winter) and stars at night.
+- **Seasons** from the real date (choose Northern or Southern hemisphere): spring blossom, summer greens, autumn colours, snowy winters. Fish and bugs change by season, and seasonal materials (petals, maple leaves, summer shells, snowflakes) unlock seasonal recipes.
+- **Events**: festive tree all December, Toy Day presents (24–25 Dec), New Year and August-Sunday fireworks, Halloween week, Bunny Day egg hunt, meteor showers you can wish on, a fishing tourney every Saturday and a bug-off every Sunday (9am–6pm).
+- **Town centre** around the campfire is paved and kept clear; neighbours get their own plots away from your home.
+
+Try any date or time with URL parameters, e.g. `?date=2026-12-31&hour=21` for New Year fireworks or `?date=2026-04-05` for Bunny Day.
 - **Autosave** to `localStorage` (key `islandlife.save.v3`).
 
 ## Free asset packs for later

@@ -10,8 +10,17 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export function hash(...v) { let h = 2166136261; for (const x of v) { const s = String(x); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } } return h >>> 0; }
 export const pick = (arr, r = Math.random) => arr[(r() * arr.length) | 0];
-export const dayNum = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
-export const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+// Clock: real time by default. ?date=YYYY-MM-DD and ?hour=H shift it (handy for trying seasons and events).
+let OFF = 0;
+{ const q = new URLSearchParams(location.search), t = new Date(), dq = q.get('date'), hq = q.get('hour');
+  const tgt = new Date(t); if (dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { const [y, m, d] = dq.split('-').map(Number); tgt.setFullYear(y, m - 1, d); }
+  if (hq !== null && !isNaN(+hq)) tgt.setHours(+hq, 0, 0, 0); OFF = tgt - t; }
+export const now = () => new Date(Date.now() + OFF);
+export const dayNum = () => { const d = now(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
+export const hourNow = () => { const d = now(); return d.getHours() + d.getMinutes() / 60; };
+const SEAS = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
+const FLIP = { winter: 'summer', summer: 'winter', spring: 'autumn', autumn: 'spring' };
+export const seasonOf = (d = now(), hemi = 'N') => { const s = SEAS[d.getMonth()]; return hemi === 'S' ? FLIP[s] : s; };
 export const inHours = (h, [a, b]) => a <= b ? (h >= a && h < b) : (h >= a || h < b);
 export const lerpAng = (a, b, t) => { const d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; };
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -94,6 +103,8 @@ export const sfx = {
   swish: () => noiseBurst(0.18, 2500, 0.25),
   tick: () => tone(1200, 0.04, 'sine', 0.05),
   hop: () => tone(300, 0.15, 'triangle', 0.06),
+  boom: () => { noiseBurst(0.9, 160, 0.7); tone(70, 0.6, 'sine', 0.08); },
+  whistle: () => { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(1800, t + 0.7); g.gain.setValueAtTime(0.025, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.85); },
 };
 
 /* ---------- toasts ---------- */

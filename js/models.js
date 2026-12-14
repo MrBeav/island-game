@@ -169,3 +169,12 @@ export function pumpkin() {
   for (const x of [-0.11, 0.11]) g.add(mesh(new G.ConeGeometry(0.06, 0.08, 3), B('#ffe08a', 1), x, 0.34, 0.29));
   const m = mesh(new G.BoxGeometry(0.2, 0.05, 0.02), B('#ffe08a', 1), 0, 0.2, 0.3); g.add(m); return g;
 }
+
+// Stand-in for fish that don't have a model yet: a chunky low-poly fish in the species colour.
+export function simpleFish(col) {
+  const g = new G.Group(), m = M(col, 1), b = mesh(new G.SphereGeometry(0.5, 12, 10), m); b.scale.set(1, 0.7, 0.42); g.add(b);
+  const t = mesh(new G.ConeGeometry(0.28, 0.4, 4), m, 0.62, 0, 0); t.rotation.z = Math.PI / 2; t.scale.z = 0.3; g.add(t);
+  const fin = mesh(new G.ConeGeometry(0.16, 0.3, 3), m, 0, 0.38, 0); fin.scale.z = 0.3; g.add(fin);
+  for (const z of [-0.2, 0.2]) { g.add(mesh(new G.SphereGeometry(0.09, 8, 6), M('#ffffff', 1), -0.3, 0.08, z), mesh(new G.SphereGeometry(0.05, 8, 6), M('#2b2230', 1), -0.33, 0.08, z * 1.25)); }
+  return g;
+}

@@ -37,6 +37,7 @@ Add `?q=low` to the URL for a lighter ground mesh on older phones.
 | `js/island.js` | Seeded island generator (coastline, 3 cliff tiers with slopes, river with waterfalls and bridges, ponds), terrain mesh, 2D map |
 | `js/events.js` | Event calendar (which events run on which dates) |
 | `js/data.js` | Items, fish, bugs, fossils, recipes, shop stock, villagers, daily tasks |
+| `js/assets.js` | Loads the GLB models on demand and gives them curved-world materials |
 | `js/models.js` | Every placeholder model, built from primitives. Swap these for glTF models later |
 | `js/main.js` | Game state, world population, interactions, tools, critters, UI panels, story and main loop |
 
@@ -46,7 +47,7 @@ Add `?q=low` to the URL for a lighter ground mesh on older phones.
 - **Height tiers**: walk up slopes, hop down cliffs, climb with a crafted ladder.
 - **Hidden tutorial**: branches, then your tent, shells, resting, crafting a rod, fishing, crafting a net, catching a bug, and finally free play.
 - **Tools with durability**: rod, net, axe, shovel, ladder.
-- **16 fish and 12 bugs** that change with the time of day, plus **6 fossils** buried under daily dig spots.
+- **42 fish** (34 with real models that flap in your hands when you catch them), **14 bugs** that change with the time of day, plus **6 fossils** buried under daily dig spots.
 - **Rocks** give stone, iron and clay, and one lucky rock a day pays out sand dollars.
 - **Crafting** with 13 recipes, including placeable furniture.
 - **Planting**: flowers and saplings grow over real days, and saplings become fruit trees.
@@ -60,6 +61,12 @@ Add `?q=low` to the URL for a lighter ground mesh on older phones.
 
 Try any date or time with URL parameters, e.g. `?date=2026-12-31&hour=21` for New Year fireworks or `?date=2026-04-05` for Bunny Day.
 - **Autosave** to `localStorage` (key `islandlife.save.v3`).
+
+## 3D models
+
+`assets/models/` holds GLB models converted from **Quaternius' Ultimate Fish pack** (CC0, see `assets/models/LICENSE-Quaternius.txt`): 34 rigged fish with swim and out-of-water animations, three fishing rods, the dock and the boat. `js/assets.js` loads them on demand, so a fish model only downloads the first time you hook one. Anything without a model still uses the placeholder shapes in `js/models.js`.
+
+Conversion: FBX → Three.js `FBXLoader` → `GLTFExporter` (keeping only the `swim` and `flop` clips), then `gltf-transform optimize --compress quantize`. `tools/preview.html?m=Clownfish,Shark` renders models for a quick check.
 
 ## Free asset packs for later
 

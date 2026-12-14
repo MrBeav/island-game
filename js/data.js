@@ -5,23 +5,50 @@ export const FRUITS = [
 ];
 
 export const FISH = [
-  { id: 'mackerel', name: 'Horse mackerel', where: 'sea', size: 1, price: 150, w: 40, col: '#8fa9c4', q: 'It’s… a horse? No, a fish. Phew.' },
-  { id: 'seabass', name: 'Sea bass', where: 'sea', size: 3, price: 400, w: 30, col: '#6d7f99', q: 'A sea bass! Again! Classic.' },
-  { id: 'dab', s: ['winter','spring','autumn'], name: 'Dab', where: 'sea', size: 2, price: 300, w: 18, col: '#b59a76', q: 'A dab! It’s very flat about it.' },
-  { id: 'puffer', s: ['winter','summer'], name: 'Puffer fish', where: 'sea', size: 2, price: 250, w: 10, col: '#e8d27a', h: [18, 4], q: 'A puffer fish! Don’t take it personally.' },
-  { id: 'snapper', name: 'Red snapper', where: 'sea', size: 2, price: 3000, w: 4, col: '#e2503f', q: 'A red snapper! It looks a bit snappy.' },
-  { id: 'tuna', s: ['winter','autumn'], name: 'Tuna', where: 'sea', size: 4, price: 7000, w: 1.5, col: '#3c5a86', q: 'A TUNA! My arms are shaking!' },
+  { id: 'mackerel', model: 'Tang', name: 'Horse mackerel', where: 'sea', size: 1, price: 150, w: 40, col: '#8fa9c4', q: 'It’s… a horse? No, a fish. Phew.' },
+  { id: 'seabass', model: 'CoralGrouper', name: 'Sea bass', where: 'sea', size: 3, price: 400, w: 30, col: '#6d7f99', q: 'A sea bass! Again! Classic.' },
+  { id: 'dab', model: 'Flatfish', s: ['winter','spring','autumn'], name: 'Dab', where: 'sea', size: 2, price: 300, w: 18, col: '#b59a76', q: 'A dab! It’s very flat about it.' },
+  { id: 'puffer', model: 'Puffer', s: ['winter','summer'], name: 'Puffer fish', where: 'sea', size: 2, price: 250, w: 10, col: '#e8d27a', h: [18, 4], q: 'A puffer fish! Don’t take it personally.' },
+  { id: 'snapper', model: 'RedSnapper', name: 'Red snapper', where: 'sea', size: 2, price: 3000, w: 4, col: '#e2503f', q: 'A red snapper! It looks a bit snappy.' },
+  { id: 'tuna', model: 'Tuna', s: ['winter','autumn'], name: 'Tuna', where: 'sea', size: 4, price: 7000, w: 1.5, far: 1, col: '#3c5a86', q: 'A TUNA! My arms are shaking!' },
+  { id: 'clownfish', model: 'Clownfish', name: 'Clownfish', where: 'sea', s: ['spring', 'summer', 'autumn'], size: 1, price: 650, w: 14, col: '#f07a2a', q: 'A clownfish! It’s not joking around.' },
+  { id: 'zebraclown', model: 'ZebraClownFish', name: 'Zebra clownfish', where: 'sea', size: 1, price: 1200, w: 5, col: '#e86a3a', q: 'A zebra clownfish! Stripes AND jokes.' },
+  { id: 'bluetang', model: 'BlueTang', name: 'Blue tang', where: 'sea', s: ['spring', 'summer', 'autumn'], size: 1, price: 1000, w: 9, col: '#3a6ad0', q: 'A blue tang! Just keep swimming… into my net.' },
+  { id: 'yellowtang', model: 'YellowTang', name: 'Yellow tang', where: 'sea', s: ['summer'], size: 1, price: 900, w: 9, col: '#f2c230', q: 'A yellow tang! Sunshine with fins.' },
+  { id: 'moorish', model: 'MoorishIdol', name: 'Moorish idol', where: 'sea', s: ['summer'], size: 2, price: 1500, w: 6, col: '#e8d27a', q: 'A Moorish idol! A true reef celebrity.' },
+  { id: 'butterflyfish', model: 'ButterflyFish', name: 'Butterfly fish', where: 'sea', s: ['spring', 'summer'], size: 1, price: 1000, w: 8, col: '#f0e06a', q: 'A butterfly fish! It swims like it flutters.' },
+  { id: 'parrotfish', model: 'ParrotFish', name: 'Parrotfish', where: 'sea', s: ['spring', 'summer'], size: 2, price: 1200, w: 7, col: '#3ab89a', q: 'A parrotfish! It didn’t repeat a word I said.' },
+  { id: 'cardinal', model: 'CardinalFish', name: 'Cardinalfish', where: 'sea', size: 1, price: 600, w: 12, col: '#d84a3a', q: 'A cardinalfish! Small but very important.' },
+  { id: 'gramma', model: 'RoyalGramma', name: 'Royal gramma', where: 'sea', size: 0, price: 1100, w: 6, col: '#9a4ad0', q: 'A royal gramma! Bow down, everyone.' },
+  { id: 'cowfish', model: 'Cowfish', name: 'Cowfish', where: 'sea', size: 1, price: 800, w: 8, col: '#e8c84a', q: 'A cowfish! It mooed. I’m almost sure.' },
+  { id: 'lionfish', model: 'Lionfish', name: 'Lionfish', where: 'sea', h: [17, 6], size: 2, price: 1800, w: 5, col: '#d86a4a', q: 'A lionfish! Hear it roar… quietly.' },
+  { id: 'blacklion', model: 'BlackLionFish', name: 'Black lionfish', where: 'sea', h: [20, 4], size: 2, price: 2500, w: 2, col: '#4a4a52', q: 'A black lionfish! The night’s fanciest fish.' },
+  { id: 'mandarin', model: 'MandarinFish', name: 'Mandarinfish', where: 'sea', h: [16, 4], size: 0, price: 2200, w: 3, col: '#3a8ad0', q: 'A mandarinfish! It’s wearing every colour at once.' },
+  { id: 'humphead', model: 'Humphead', name: 'Humphead wrasse', where: 'sea', far: 1, size: 3, price: 3500, w: 2, col: '#4a8ad0', q: 'A humphead wrasse! Look at that forehead!' },
+  { id: 'anglerfish', model: 'Anglerfish', name: 'Anglerfish', where: 'sea', h: [19, 5], size: 2, price: 2500, w: 2, col: '#7a4a3a', q: 'An anglerfish! It brought its own night light.' },
+  { id: 'turbot', model: 'Turbot', name: 'Turbot', where: 'sea', s: ['autumn', 'winter'], size: 2, price: 1600, w: 4, col: '#a89070', q: 'A turbot! Flat out amazing.' },
+  { id: 'blobfish', model: 'Blobfish', name: 'Blobfish', where: 'sea', far: 1, s: ['autumn', 'winter'], h: [20, 5], size: 2, price: 4000, w: 1, col: '#f0b0b8', q: 'A blobfish! It’s having a rough day.' },
+  { id: 'sunfish', model: 'Sunfish', name: 'Ocean sunfish', where: 'sea', far: 1, s: ['summer'], size: 4, price: 4000, w: 1.2, col: '#c8ccd4', q: 'An ocean sunfish! It’s the size of a door!' },
+  { id: 'swordfish', model: 'Swordfish', name: 'Swordfish', where: 'sea', far: 1, s: ['winter', 'spring'], size: 4, price: 5000, w: 1.5, col: '#5a7aa8', q: 'A swordfish! En garde!' },
+  { id: 'shark', model: 'Shark', name: 'Shark', where: 'sea', far: 1, s: ['summer'], size: 4, price: 8000, w: 1, col: '#6a7a8a', q: 'A SHARK! Good thing I’m on dry land!' },
+  { id: 'goblinshark', model: 'GoblinShark', name: 'Goblin shark', where: 'sea', far: 1, s: ['winter'], h: [20, 4], size: 4, price: 12000, w: 0.6, col: '#d8a0a8', q: 'A GOBLIN SHARK! What a face!' },
   { id: 'carp', name: 'Crucian carp', where: 'river', size: 1, price: 160, w: 35, col: '#a7a07a', q: 'A crucian carp! Crucial catch.' },
   { id: 'dace', name: 'Dace', where: 'river', size: 2, price: 240, w: 25, col: '#9fb2b8', q: 'A dace! Face to face with a dace.' },
   { id: 'chub', name: 'Pale chub', where: 'river', size: 1, price: 200, w: 20, col: '#c6cfd4', q: 'A pale chub! It could use some sun.' },
   { id: 'trout', s: ['spring','autumn','winter'], name: 'Rainbow trout', where: 'river', size: 2, price: 800, w: 7, col: '#d98fa0', h: [16, 9], q: 'A rainbow trout! Every colour, one fish.' },
   { id: 'goldtrout', name: 'Golden trout', where: 'river', high: 1, size: 2, price: 15000, w: 3, col: '#f2c230', q: 'A GOLDEN TROUT! Up here in the highlands!' },
   { id: 'salmon', name: 'Salmon', where: 'river', s: ['autumn'], size: 3, price: 700, w: 12, col: '#d87f6a', q: 'A salmon! It swam a long way to meet me.' },
+  { id: 'tetra', model: 'Tetra', name: 'Neon tetra', where: 'river', s: ['spring', 'summer'], size: 0, price: 500, w: 12, col: '#3ac0e0', q: 'A neon tetra! It’s glowing with pride.' },
+  { id: 'catfish', model: 'ArmoredCatfish', name: 'Armoured catfish', where: 'river', size: 1, price: 900, w: 6, col: '#8a7a5a', q: 'An armoured catfish! Ready for battle.' },
+  { id: 'piranha', model: 'Piranha', name: 'Piranha', where: 'river', s: ['summer'], h: [9, 16], size: 2, price: 2500, w: 3, col: '#6a7ab8', q: 'A piranha! Keep it away from my fingers!' },
   { id: 'tadpole', s: ['spring','summer'], name: 'Tadpole', where: 'pond', size: 0, price: 100, w: 30, col: '#4b4f4a', q: 'A tadpole! Future frog, present wiggle.' },
   { id: 'frog', s: ['spring','summer'], name: 'Frog', where: 'pond', size: 1, price: 120, w: 28, col: '#5fae4a', q: 'A frog! It ribbits in approval.' },
-  { id: 'goldfish', name: 'Goldfish', where: 'pond', size: 0, price: 1300, w: 6, col: '#ff8b2a', q: 'A goldfish! Worth its weight in… well.' },
+  { id: 'goldfish', model: 'Goldfish', name: 'Goldfish', where: 'pond', size: 0, price: 1300, w: 6, col: '#ff8b2a', q: 'A goldfish! Worth its weight in… well.' },
+  { id: 'betta', model: 'Betta', name: 'Betta', where: 'pond', size: 1, price: 1200, w: 5, col: '#d04a6a', q: 'A betta! It’s ready for its close-up.' },
+  { id: 'bluegold', model: 'BlueGoldfish', name: 'Blue goldfish', where: 'pond', size: 0, price: 1500, w: 3, col: '#4a7ad0', q: 'A blue goldfish! Wait, is that allowed?' },
+  { id: 'flowerhorn', model: 'FlowerHorn', name: 'Flowerhorn', where: 'pond', size: 2, price: 2000, w: 2, col: '#d06a4a', q: 'A flowerhorn! What a fancy forehead.' },
   { id: 'blackbass', name: 'Black bass', where: 'pond', size: 3, price: 400, w: 22, col: '#3b4a3a', q: 'A black bass! Moody and magnificent.' },
-  { id: 'koi', name: 'Koi', where: 'pond', size: 2, price: 4000, w: 3, col: '#f4f1ea', h: [16, 9], q: 'A koi! So elegant I feel underdressed.' },
+  { id: 'koi', model: 'Koi', name: 'Koi', where: 'pond', size: 2, price: 4000, w: 3, col: '#f4f1ea', h: [16, 9], q: 'A koi! So elegant I feel underdressed.' },
 ];
 export const BUGS = [
   { id: 'whitebfly', s: ['spring','summer','autumn'], name: 'Cabbage white', type: 'fly', price: 160, w: 30, h: [4, 19], col: '#ffffff', near: 'flower', shape: 'bfly' },
@@ -61,6 +88,8 @@ const ICON = {
   coconut: '<circle cx="20" cy="22" r="11" fill="#7a5232"/><circle cx="16" cy="19" r="1.6" fill="#3b2818"/><circle cx="22" cy="18" r="1.6" fill="#3b2818"/>',
   tentkit: '<path d="M6 32 20 8l14 24z" fill="#5aa0d8"/><path d="M20 8l-3 24h6z" fill="#2f6e9e"/>',
   rod: '<path d="M8 33 31 8" stroke="#8a5a34" stroke-width="3" stroke-linecap="round"/><path d="M31 8v18" stroke="#999" stroke-width="1"/><circle cx="31" cy="28" r="3" fill="#e2503f"/>',
+  rod2: '<path d="M8 33 31 8" stroke="#6a6a7a" stroke-width="3" stroke-linecap="round"/><path d="M31 8v18" stroke="#999" stroke-width="1"/><circle cx="12" cy="29" r="3" fill="#333"/><circle cx="31" cy="28" r="3" fill="#e2503f"/>',
+  rod3: '<path d="M8 33 31 8" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/><path d="M31 8v18" stroke="#999" stroke-width="1"/><circle cx="12" cy="29" r="3.5" fill="#f2c230"/><circle cx="31" cy="28" r="3" fill="#e2503f"/>',
   net: '<path d="M8 33 22 19" stroke="#8a5a34" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="14" r="8" fill="#ffffff88" stroke="#7a8a96" stroke-width="2"/>',
   axe: '<path d="M10 33 26 10" stroke="#8a5a34" stroke-width="3.5" stroke-linecap="round"/><path d="M22 8l9 4-5 8-7-5z" fill="#a6aeb2" stroke="#7d868a" stroke-width="1.5"/>',
   shovel: '<path d="M11 32 26 13" stroke="#8a5a34" stroke-width="3.5" stroke-linecap="round"/><path d="M24 8l8 6-4 6-8-5z" fill="#a6aeb2" stroke="#7d868a" stroke-width="1.5"/>',
@@ -114,7 +143,9 @@ add('conch', { name: 'Conch', price: 700, stack: 10, kind: 'mat', icon: ICON.con
 add('fruit', { name: 'Fruit', price: 100, stack: 10, kind: 'food', eat: 1, icon: ICON.fruit('#ffa25c') });
 add('coconut', { name: 'Coconut', price: 250, stack: 10, kind: 'food', eat: 1, icon: ICON.coconut });
 add('tentkit', { name: 'Tent kit', kind: 'special', place: 'tent', icon: ICON.tentkit });
-add('rod', { name: 'Fishing rod', price: 100, kind: 'tool', tool: 'rod', dur: 30, icon: ICON.rod });
+add('rod', { name: 'Fishing rod', price: 100, kind: 'tool', tool: 'rod', dur: 30, model: 'FishingRod_Lvl1', icon: ICON.rod });
+add('rod2', { name: 'Sturdy rod', price: 600, kind: 'tool', tool: 'rod', dur: 60, bite: 0.15, model: 'FishingRod_Lvl3', icon: ICON.rod2 });
+add('rod3', { name: 'Pro rod', price: 2000, kind: 'tool', tool: 'rod', dur: 100, bite: 0.3, luck: 1.6, model: 'FishingRod_Lvl5', icon: ICON.rod3 });
 add('net', { name: 'Bug net', price: 100, kind: 'tool', tool: 'net', dur: 30, icon: ICON.net });
 add('axe', { name: 'Axe', price: 200, kind: 'tool', tool: 'axe', dur: 40, icon: ICON.axe });
 add('shovel', { name: 'Shovel', price: 200, kind: 'tool', tool: 'shovel', dur: 40, icon: ICON.shovel });
@@ -149,7 +180,7 @@ export const RECIPES = [
 ];
 export const SHOP = [
   { id: 'seed:red', cost: 80 }, { id: 'seed:yellow', cost: 80 }, { id: 'seed:white', cost: 80 }, { id: 'seed:purple', cost: 80 },
-  { id: 'sapling', cost: 400 }, { id: 'bait', cost: 200 }, { id: 'rod', cost: 400 }, { id: 'net', cost: 400 }, { id: 'axe', cost: 800 }, { id: 'shovel', cost: 800 },
+  { id: 'sapling', cost: 400 }, { id: 'bait', cost: 200 }, { id: 'rod', cost: 400 }, { id: 'rod2', cost: 2500 }, { id: 'rod3', cost: 8000 }, { id: 'net', cost: 400 }, { id: 'axe', cost: 800 }, { id: 'shovel', cost: 800 },
   { id: 'up:pockets', cost: 3000, name: 'Bigger pockets', desc: '+10 pocket slots', once: 1 },
   { id: 'up:cabin', cost: 9800, name: 'Cabin upgrade', desc: 'Turns your tent into a cosy cabin', once: 1 },
 ];

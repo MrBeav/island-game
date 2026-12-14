@@ -254,7 +254,7 @@ export function buildIsland(I, q = 1) {
   { const d = new THREE.Group(), D = I.DOCK;
     for (let z = D.z0; z < D.z1; z += 0.48) d.add(mesh(new THREE.BoxGeometry(2.1, 0.1, 0.42), M(Math.round(z * 2) % 2 ? '#b07a4a' : '#a56f42'), 0, D.y - 0.05, z + 0.22));
     for (let z = D.z0 + 1; z < D.z1; z += 2.2) for (const x of [-1, 1]) d.add(mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.8, 6), M('#7a5232'), x, -0.6, z));
-    grp.add(d); }
+    d.userData.dock = 1; grp.add(d); }
   for (const br of I.BR) {
     const g2 = new THREE.Group(); g2.position.set(br.x, 0, br.z); g2.rotation.y = Math.atan2(-br.nz, br.nx);
     for (let u = -br.L; u <= br.L + 0.01; u += 0.45) g2.add(mesh(new THREE.BoxGeometry(0.42, 0.1, 1.9), M(Math.round(u * 2.2) % 2 ? '#b07a4a' : '#a56f42'), u, br.y + 0.15 * (1 - (u / br.L) ** 2) - 0.05, 0));

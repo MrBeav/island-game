@@ -4,6 +4,7 @@ import { genIsland, buildIsland, drawMap, BASE, setSeasonPalette } from './islan
 import { eventsOn } from './events.js';
 import { LOGBUGS, ITEMS, FISH, BUGS, FOSSILS, RECIPES, SHOP, VILLAGERS, TASKS, setFruit } from './data.js';
 import * as MD from './models.js';
+import * as MA from './assets.js';
 
 const SAVE_KEY = 'islandlife.save.v3';
 const QP = new URLSearchParams(location.search), QUALITY = QP.get('q') === 'low' ? 0.55 : 1, TEST = { speed: 1 };
@@ -26,6 +27,7 @@ const boat = new THREE.Group();
   boat.add(mesh(new THREE.BoxGeometry(1.42, 0.3, 0.1), M('#fff8e7'), 0, 0.45, 1.18)); const bow = mesh(new THREE.ConeGeometry(0.75, 1, 4), M('#c4703f'), 0, 0.1, -1.6); bow.rotation.x = -Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.scale.set(0.95, 1, 0.37); boat.add(bow);
   boat.add(mesh(new THREE.BoxGeometry(1.25, 0.06, 2.3), M('#8a5a34'), 0, 0.33, 0), mesh(new THREE.BoxGeometry(1.2, 0.1, 0.4), M('#a56f42'), 0, 0.45, 0.6)); }
 scene.add(nofc(boat)); boat.visible = false;
+MA.instance('Boat').then(({ obj }) => { boat.clear(); obj.scale.setScalar(2.7); obj.rotation.y = Math.PI; obj.position.y = -0.3; boat.add(nofc(obj)); }).catch(() => { });
 const addW = (o, x, y, z) => { if (x !== undefined) o.position.set(x, y, z); world.add(o); return nofc(o); };
 
 function buildWorld() {
@@ -36,6 +38,11 @@ function buildWorld() {
   setFruit(I.fruit); ITEMS.fruit.col = I.fruit.col;
   const isl = buildIsland(I, QUALITY); world.add(isl); isl.traverse(o => { if (o.userData.foam != null) foam.push(o); });
   populate(); nofc(world); refreshCamp();
+  const w0 = world;
+  MA.load('Dock_Long').then(() => Promise.all([MA.instance('Dock_Long'), MA.instance('Dock_Long')])).then(segs => {
+    if (world !== w0) return; const D = I.DOCK, len = (D.z1 - D.z0) / 2; isl.traverse(o => { if (o.userData.dock) o.visible = false; });
+    segs.forEach(({ obj }, i) => { obj.scale.set(5, 5, len); obj.position.set(0, D.y - 0.95, D.z0 + len * (i + 0.5)); addW(obj); });
+  }).catch(() => { });
 }
 function populate() {
   const r = mulberry(I.seed * 31 + 7), C = I.CAMP, cd = (x, z) => Math.hypot(x - C.x, z - C.z);
@@ -258,19 +265,25 @@ function updateNote() {
     case S.SHELL: s = sh >= 2 ? 'Show Maple your seashells.' : `Find seashells on the beach (${sh}/2).`; break;
     case S.REST: s = 'Rest in your new tent.'; break;
     case S.CRAFT: s = !G.flags.craftTalk ? 'See what Maple built at camp.' : `Make a fishing rod at the workbench (branches ${Math.min(b, 5)}/5).`; break;
-    case S.FISH: s = G.flags.fishDone ? 'Show Maple your catch.' : G.tool === 'rod' ? 'Face the water and cast. Wait for the big splash!' : 'Hold your new rod with the tool button, then fish.'; break;
-    case S.BUG: s = G.flags.bugDone ? 'Show Maple your bug.' : !count('net') ? `Make a bug net at the workbench (branches ${Math.min(b, 5)}/5).` : G.tool === 'net' ? 'Tiptoe up to a bug and swing!' : 'Hold your net, then sneak up on a bug.'; break;
+    case S.FISH: s = G.flags.fishDone ? 'Show Maple your catch.' : toolKind() === 'rod' ? 'Face the water and cast. Wait for the big splash!' : 'Hold your new rod with the tool button, then fish.'; break;
+    case S.BUG: s = G.flags.bugDone ? 'Show Maple your bug.' : !hasKind('net') ? `Make a bug net at the workbench (branches ${Math.min(b, 5)}/5).` : toolKind() === 'net' ? 'Tiptoe up to a bug and swing!' : 'Hold your net, then sneak up on a bug.'; break;
   }
   n.hidden = !s || !playing; $('ntext').textContent = s; n.querySelector('small').textContent = who;
 }
 
 /* ======================= tools ======================= */
 function curTool() { return G && G.tool && count(G.tool) ? G.tool : null; }
+const toolKind = () => { const t = curTool(); return t ? ITEMS[t].tool : null; };
+const hasKind = k => G.inv.some(s => ITEMS[s.id].tool === k);
+const firstOfKind = k => { const s = G.inv.find(s => ITEMS[s.id].tool === k); return s ? s.id : null; };
 function toolSlot() { return G.inv.find(s => s.id === G.tool); }
 let handMesh = null;
 function setTool(id) {
   G.tool = id; if (handMesh) { player.userData.hand.remove(handMesh); handMesh = null; }
-  if (id) { handMesh = nofc(MD.toolMesh(ITEMS[id].tool)); player.userData.hand.add(handMesh); }
+  if (id) {
+    handMesh = nofc(MD.toolMesh(ITEMS[id].tool)); player.userData.hand.add(handMesh); const hm = handMesh, model = ITEMS[id].model;
+    if (model) MA.instance(model).then(({ obj }) => { if (handMesh !== hm) return; hm.clear(); obj.scale.setScalar(1.55); obj.rotation.x = Math.PI / 2 - 0.55; obj.position.set(0, -0.05, 0.02); hm.add(obj); }).catch(() => { });
+  }
   $('toolIco').innerHTML = id ? `<svg viewBox="0 0 40 40">${ITEMS[id].icon}</svg>` : '<svg viewBox="0 0 40 40"><path d="M14 30c-3-6-4-12 0-14 2-1 3 1 3 3v-9c0-2 4-2 4 0v8-10c0-2 4-2 4 0v10-8c0-2 4-2 4 0v12c0 6-3 9-8 9-3 0-5-1-7-1z" fill="#f5c9a0" stroke="#d8a77c" stroke-width="1.5"/></svg>';
   $('toolLbl').textContent = id ? ITEMS[id].name : 'Hands'; updateNote();
 }
@@ -302,14 +315,29 @@ function cast(w) {
   const a = F.bob.position.clone(); tween(0.45, k => { F.bob.position.set(a.x + (w.x - a.x) * k, a.y + (w.y - a.y) * k + Math.sin(k * Math.PI) * 1.2, a.z + (w.z - a.z) * k); }).then(() => { if (F.bob) { sfx.plop(); F.bob.position.y = w.y; } });
 }
 function endFish(msg) { if (F.bob) { world.remove(F.bob); F.bob = null; } if (F.sh) { F.sh.hook = false; F.sh.flee = msg ? 0.01 : 0; } F.st = 'idle'; F.sh = null; if (msg) toast(msg); }
+const HOLD = [0.38, 0.5, 0.65, 0.85, 1.25];
+let held = null;
+async function holdUp(f) {
+  const P = player.position, u = player.userData; let obj, mixer = null;
+  try { if (!f.model) throw 0; const m = await MA.instance(f.model); obj = m.obj; mixer = m.mixer; m.play('flop'); } catch (e) { obj = MD.simpleFish(f.col); }
+  obj.scale.multiplyScalar(HOLD[f.size] * 1.3); obj.position.set(P.x, P.y + 1.5 + HOLD[f.size] * 0.45, P.z + 0.55); obj.rotation.y = mixer ? Math.PI / 2 : 0; addW(obj);
+  u.pose = 1; u.arms[0].rotation.x = u.arms[1].rotation.x = -2.9; u.arms[0].rotation.z = -0.25; u.arms[1].rotation.z = 0.25;
+  player.userData.face = 0; if (handMesh) handMesh.visible = false;
+  held = { obj, mixer, t: 0, simple: !mixer };
+}
+function dropHeld() {
+  if (!held) return; world.remove(held.obj); held = null; const u = player.userData; u.pose = 0; u.arms[0].rotation.z = u.arms[1].rotation.z = 0; if (handMesh) handMesh.visible = true;
+}
+function updHeld(dt) { if (!held) return; held.t += dt; if (held.mixer) held.mixer.update(dt); else held.obj.rotation.z = Math.sin(held.t * 14) * 0.35; }
 async function hookFish() {
   const sh = F.sh; endFish(); if (!sh) return;
   removeShadow(sh); const f = sh.fish, id = 'fish:' + f.id;
-  busy = true; sfx.splash();
-  if (!addItem(id)) { await say(G.name, `I caught a ${f.name}! …but my pockets are full, so back it goes.`, null, { color: '#3fb8d0' }); busy = false; return; }
+  busy = true; sfx.splash(); await holdUp(f);
+  if (!addItem(id)) { await say(G.name, `I caught a ${f.name}! …but my pockets are full, so back it goes.`, null, { color: '#3fb8d0' }); dropHeld(); busy = false; return; }
   const first = logIt(id); useTool(); track('fish'); conScore('fishcon', 100 + f.size * 80 + (f.price >= 1000 ? 300 : 0));
   if (first) sfx.fanfare(); else sfx.chime();
   await say(G.name, `I caught a ${f.name}! ${f.q}`, null, { color: '#3fb8d0' });
+  dropHeld();
   if (first) toast(`New in your critter log: ${f.name}`);
   if (G.state === S.FISH && !G.flags.fishDone) { G.flags.fishDone = 1; bubble(maple, 'Ooh, was that a fish? Bring it here!'); }
   busy = false; updateNote(); save();
@@ -323,7 +351,7 @@ function updFishing(dt) {
   } else if (F.st === 'nibble') {
     if (F.t > F.next) { F.t = 0; if (F.nib > 0) { F.nib--; F.next = R2(0.7, 1.6); sfx.tick(); tween(0.2, k => { if (F.bob) F.bob.position.y = F.w.y - Math.sin(k * Math.PI) * 0.06; }); } else { F.st = 'bite'; F.t = 0; sfx.splash(); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) { } } }
   } else if (F.st === 'bite') {
-    b.y = F.w.y - 0.18; if (F.t > (isTouch ? 0.8 : 0.65)) endFish('It got away…');
+    b.y = F.w.y - 0.18; if (F.t > (isTouch ? 0.8 : 0.65) + ((curTool() && ITEMS[curTool()].bite) || 0)) endFish('It got away…');
   }
 }
 
@@ -336,8 +364,9 @@ function spawnShadow() {
     const a = Math.random() * 6.28, d = 6 + Math.random() * 20, x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d, w = I.waterAt(x, z);
     if (!w || (w.type === 'sea' && I.sd(x, z) < -9)) continue;
     const h = hourNow(), far = I.sd(x, z) < -4.5;
-    const list = FISH.filter(f => f.where === w.type && (!f.h || inHours(h, f.h)) && (!f.s || f.s.includes(season)) && (!f.high || w.high) && (f.id !== 'tuna' || far)); if (!list.length) continue;
-    const f = pickWeighted(list, f => f.w * (weather === 'rain' && f.size >= 2 ? 1.5 : 1));
+    const list = FISH.filter(f => f.where === w.type && (!f.h || inHours(h, f.h)) && (!f.s || f.s.includes(season)) && (!f.high || w.high) && (!f.far || far)); if (!list.length) continue;
+    const luck = (curTool() && ITEMS[curTool()].luck) || 1, f = pickWeighted(list, f => f.w * (weather === 'rain' && f.size >= 2 ? 1.5 : 1) * (f.price >= 1000 ? luck : 1));
+    if (f.model) MA.load(f.model).catch(() => { });
     const m = addW(MD.fishShadowMesh(f.size), x, w.y - 0.03, z);
     shadows.push({ m, x, z, y: w.y - 0.03, type: w.type, fish: f, ang: Math.random() * 6.28, t: 0, hook: false, flee: 0 }); return;
   }
@@ -422,7 +451,7 @@ function cliffCheck() {
 function findTarget() {
   if (F.st !== 'idle') return { kind: F.st === 'bite' ? 'hook' : 'reel' };
   if (star && !star.wished) return { kind: 'wish' };
-  const P = player.position, f = player.rotation.y, fx = Math.sin(f), fz = Math.cos(f), tool = curTool(); let best = null, bd = 1e9;
+  const P = player.position, f = player.rotation.y, fx = Math.sin(f), fz = Math.cos(f), tool = toolKind(); let best = null, bd = 1e9;
   const C = (o, x, z, max, kind, bonus = 0) => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d > max) return; const sc = d - ((dx * fx + dz * fz) / (d || 1)) * 0.5 - bonus; if (sc < bd) { bd = sc; best = { o, kind }; } };
   for (const n of npcs) if (!(n.walk && n.id === 'maple')) C(n, n.g.position.x, n.g.position.z, 1.9, 'talk', 0.6);
   for (const p of pickups) if (p.vy === null) C(p, p.x, p.z, 1.15, 'pick', 0.3);
@@ -498,7 +527,7 @@ function dropNear(t, id, h = 2.3) { const P = player.position, a = Math.atan2(P.
 function shakeTree(t) {
   if (t.shake > 0) return; t.shake = 0.7; sfx.rustle(); track('shake');
   const st = TS(t), today = dayNum(), br = count('branch') + pickups.filter(p => p.id === 'branch').length;
-  const need = (G.state === S.BRANCH && br < 3) || (G.state === S.CRAFT && !count('rod') && br < 5) || (G.state === S.BUG && !count('net') && br < 5);
+  const need = (G.state === S.BRANCH && br < 3) || (G.state === S.CRAFT && !hasKind('rod') && br < 5) || (G.state === S.BUG && !hasKind('net') && br < 5);
   if (need && !t.palm) { setTimeout(() => dropNear(t, 'branch'), 250); return; }
   if ((t.fruit || t.palm) && st.f !== today) { st.f = today; setTimeout(() => { t.fr.forEach(f => f.visible = false); for (let i = 0; i < t.fr.length; i++) dropNear(t, t.palm ? 'coconut' : 'fruit', t.palm ? 3 : 2.3); }, 250); save(); return; }
   if (ev('bunny') && st.e !== today && Math.random() < 0.4) { st.e = today; setTimeout(() => dropNear(t, 'egg'), 250); return; }
@@ -594,11 +623,11 @@ async function talkMaple() {
     case S.CRAFT:
       if (!G.flags.craftTalk) { G.flags.craftTalk = 1; await sayM('Morning, {name}! Ta-da! I built us a workbench. You can make all sorts on it.');
         await sayM('Let’s start with a fishing rod. You’ll need five branches. The trees are full of them!'); G.recipes = ['rod']; toast('Learned to make a fishing rod'); }
-      else await sayM(count('rod') ? 'You made it! Now go and catch something.' : `A rod takes five branches. You’ve got ${b}. Then use the workbench!`); break;
+      else await sayM(hasKind('rod') ? 'You made it! Now go and catch something.' : `A rod takes five branches. You’ve got ${b}. Then use the workbench!`); break;
     case S.FISH:
       if (G.flags.fishDone) { await sayM('Look at that catch! You’re a natural, {name}. I’ll buy fish too, by the way.');
         await sayM('Next, a bug net! Also five branches. Bugs are skittish, so tiptoe. Don’t run at them.'); G.recipes.push('net'); toast('Learned to make a bug net'); G.state = S.BUG; }
-      else await sayM(curTool() === 'rod' ? 'Face the water and cast. When the bobber goes under with a big splash, pull!' : 'Hold your rod first. Tap the tool button and pick it.'); break;
+      else await sayM(toolKind() === 'rod' ? 'Face the water and cast. When the bobber goes under with a big splash, pull!' : 'Hold your rod first. Tap the tool button and pick it.'); break;
     case S.BUG:
       if (G.flags.bugDone) { await sayM('Wonderful! You really are an islander now.');
         await sayM('Here are my notes on making things: axes, shovels, ladders, furniture… All yours now.'); G.recipes = [...new Set([...G.recipes, ...RECIPES.filter(r => !r.from).map(r => r.id)])]; toast(`Learned ${RECIPES.filter(r => !r.from).length - 2} new recipes!`);
@@ -606,7 +635,7 @@ async function talkMaple() {
         await sayM('Oh! And some travellers came in on the morning boat. They loved the island so much they’re staying. Go say hello!');
         G.state = S.FREE; G.villOn = true; spawnVillagers(); refreshCamp(); ensureTasks(); sfx.fanfare();
         await sayM('The notice board has little tasks each day, too. Happy island life, {name}!'); }
-      else await sayM(count('net') ? 'Sneak up on a bug. Walk, don’t run, then swing!' : `A net takes five branches. You’ve got ${b}.`); break;
+      else await sayM(hasKind('net') ? 'Sneak up on a bug. Walk, don’t run, then swing!' : `A net takes five branches. You’ve got ${b}.`); break;
     default: {
       const yr = now().getFullYear();
       if (ev('toyday') && !G.flags['toy' + yr]) { await sayM('Happy Toy Day, {name}! I wrapped something just for you.');
@@ -730,7 +759,7 @@ function renderBag() {
   if (it.place) btn(it.place === 'tent' ? 'Pitch it' : it.kind === 'seed' ? 'Plant' : 'Place', () => startPlacing(s.id), 1);
   if (it.eat) btn('Eat', () => { removeItem(s.id, 1); sfx.chime(); toast('Mmm, sweet and juicy!'); after(); }, 1);
   if (it.use === 'open') btn('Open it', () => { removeItem('present', 1); const g = pick(['chair', 'table', 'lantern', 'planter', 'bench', 'snowman', 'icelamp', 'shelllamp']); addItem(g); sfx.fanfare(); toast(`It’s ${/^[aeiou]/i.test(ITEMS[g].name) ? 'an' : 'a'} ${ITEMS[g].name.toLowerCase()}!`); after(); save(); }, 1);
-  if (it.use === 'bait') btn('Throw in the water', () => { const w = castSpot(); if (!w) { toast('Face the water first'); return; } removeItem('bait', 1); closePanel(); sfx.plop(); const list = FISH.filter(f => f.where === w.type && (!f.high || w.high) && (!f.s || f.s.includes(season)) && f.id !== 'tuna'); const f = pickWeighted(list, f => f.w); const m = addW(MD.fishShadowMesh(f.size), w.x, w.y - 0.03, w.z); shadows.push({ m, x: w.x, z: w.z, y: w.y - 0.03, type: w.type, fish: f, ang: 0, t: 2, hook: false, flee: 0 }); toast('A fish is coming to check it out!'); }, 1);
+  if (it.use === 'bait') btn('Throw in the water', () => { const w = castSpot(); if (!w) { toast('Face the water first'); return; } removeItem('bait', 1); closePanel(); sfx.plop(); const list = FISH.filter(f => f.where === w.type && (!f.high || w.high) && (!f.s || f.s.includes(season)) && !f.far); const f = pickWeighted(list, f => f.w); const m = addW(MD.fishShadowMesh(f.size), w.x, w.y - 0.03, w.z); shadows.push({ m, x: w.x, z: w.z, y: w.y - 0.03, type: w.type, fish: f, ang: 0, t: 2, hook: false, flee: 0 }); toast('A fish is coming to check it out!'); }, 1);
   if (['fish', 'bug'].includes(it.kind)) btn('Let it go', () => { removeItem(s.id, 1); sfx.swish(); after(); });
   else if (s.id !== 'tentkit') btn('Drop', () => { removeItem(s.id, 1); const f = player.rotation.y; spawnPickup(s.id, player.position.x + Math.sin(f) * 0.8, player.position.z + Math.cos(f) * 0.8); after(); save(); });
 }
@@ -866,8 +895,8 @@ async function contestTalk(k, sv) {
   }
   const ch = await sv(`Welcome to the ${c.name}! You get three minutes to catch as many ${c.what} as you can. Bigger and rarer ones score more!${G.flags[k + 'Best'] ? ` Your best is ${G.flags[k + 'Best']} points.` : ''}`, ['Let’s go!', 'Maybe later']);
   if (ch !== 0) return;
-  if (!count(c.tool)) { await sv(`You’ll need ${/^[aeiou]/i.test(ITEMS[c.tool].name) ? 'an' : 'a'} ${ITEMS[c.tool].name.toLowerCase()} first!`); return; }
-  setTool(c.tool); CON = { k, t: 180, score: 0, n: 0 }; $('con').hidden = false; sfx.fanfare(); await sv('Ready… set… GO!');
+  if (!hasKind(c.tool)) { await sv(`You’ll need ${c.tool === 'rod' ? 'a fishing rod' : 'a bug net'} first!`); return; }
+  if (toolKind() !== c.tool) setTool(firstOfKind(c.tool)); CON = { k, t: 180, score: 0, n: 0 }; $('con').hidden = false; sfx.fanfare(); await sv('Ready… set… GO!');
 }
 function updContest(dt) {
   if (!CON) return; const c = CONTEST[CON.k];
@@ -1024,7 +1053,7 @@ let last = performance.now(), T = 0;
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.05 * TEST.speed, (now - last) / 1000 * TEST.speed); last = now; T += dt; U.time.value = T;
   updTweens(dt); updSky(T);
-  if (I) { updPlayer(dt, T); updNPCs(dt, T); updWorld(dt, T); updFishing(dt); updShadows(dt); updBugs(dt, T, pSpeed); updSpawns(dt); updEvents(dt, T); updHosts(); updPlacing(); updCamera(dt, T); updAct(); updBubble(); updHint(dt); }
+  if (I) { updPlayer(dt, T); updNPCs(dt, T); updWorld(dt, T); updFishing(dt); updHeld(dt); updShadows(dt); updBugs(dt, T, pSpeed); updSpawns(dt); updEvents(dt, T); updHosts(); updPlacing(); updCamera(dt, T); updAct(); updBubble(); updHint(dt); }
   updDlg(dt); renderer.render(scene, camera);
 });
-window.__game = { get EV() { return EV; }, get CON() { return CON; }, set CON(v) { CON = v; }, get star() { return star; }, get season() { return season; }, TEST, startPlacing, placeSpot, confirmPlace, talkMaple, swingNet, cast, castSpot, useIsland, get G() { return G; }, get I() { return I; }, player, get maple() { return maple; }, trees: () => trees, rocks: () => rocks, pickups: () => pickups, bugs: () => bugs, shadows: () => shadows, digSpots: () => digSpots, npcs: () => npcs, S, act, openPanel, closePanel, setTool, addItem, setPos: (x, z) => player.position.set(x, I.heightAt(x, z), z), get F() { return F; }, cliffCheck, findTarget, get panel() { return panel; } };
+window.__game = { MA, get held() { return held; }, get EV() { return EV; }, get CON() { return CON; }, set CON(v) { CON = v; }, get star() { return star; }, get season() { return season; }, TEST, startPlacing, placeSpot, confirmPlace, talkMaple, swingNet, cast, castSpot, useIsland, get G() { return G; }, get I() { return I; }, player, get maple() { return maple; }, trees: () => trees, rocks: () => rocks, pickups: () => pickups, bugs: () => bugs, shadows: () => shadows, digSpots: () => digSpots, npcs: () => npcs, S, act, openPanel, closePanel, setTool, addItem, setPos: (x, z) => player.position.set(x, I.heightAt(x, z), z), get F() { return F; }, cliffCheck, findTarget, get panel() { return panel; } };

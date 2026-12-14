@@ -1,0 +1,4 @@
+KayKit models by Kay Lousberg (kaylousberg.itch.io)
+Packs: Furniture Bits, Halloween Bits, City Builder Bits, Restaurant Bits, Medieval Hexagon Pack
+Source: https://github.com/KayKit-Game-Assets
+License: CC0 1.0 Universal (public domain). No attribution required.

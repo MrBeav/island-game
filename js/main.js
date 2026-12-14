@@ -39,6 +39,10 @@ function buildWorld() {
   const isl = buildIsland(I, QUALITY); world.add(isl); isl.traverse(o => { if (o.userData.foam != null) foam.push(o); });
   populate(); nofc(world); refreshCamp();
   const w0 = world;
+  for (const [px, pz, pr, py] of I.PONDS) {
+    for (let i = 0; i < 6; i++) { const a = Math.random() * 6.28, d = Math.random() * (pr - 0.8), g = new THREE.Group(); g.rotation.y = Math.random() * 6.28; addW(g, px + Math.cos(a) * d, py + 0.02, pz + Math.sin(a) * d); MA.fitted(i % 2 ? 'kk/waterlily_A' : 'kk/waterlily_B', { w: 0.55 + Math.random() * 0.25 }).then(m => g.add(nofc(m))).catch(() => { }); }
+    for (let i = 0; i < 5; i++) { const a = Math.random() * 6.28, g = new THREE.Group(); addW(g, px + Math.cos(a) * (pr + 0.25), py, pz + Math.sin(a) * (pr + 0.25)); MA.fitted(i % 2 ? 'kk/waterplant_A' : 'kk/waterplant_B', { h: 0.45 + Math.random() * 0.25 }).then(m => g.add(nofc(m))).catch(() => { }); }
+  }
   MA.load('Dock_Long').then(() => Promise.all([MA.instance('Dock_Long'), MA.instance('Dock_Long')])).then(segs => {
     if (world !== w0) return; const D = I.DOCK, len = (D.z1 - D.z0) / 2; isl.traverse(o => { if (o.userData.dock) o.visible = false; });
     segs.forEach(({ obj }, i) => { obj.scale.set(5, 5, len); obj.position.set(0, D.y - 0.95, D.z0 + len * (i + 0.5)); addW(obj); });
@@ -100,7 +104,7 @@ function populate() {
 }
 
 function spawnPickup(id, x, z, fromY, kind = 'drop') {
-  const m = MD.itemMesh(id, ITEMS), gy = I.heightAt(x, z) + 0.04; addW(m, x, fromY ?? gy, z); m.rotation.y = Math.random() * 6.28;
+  const m = MD.itemMesh(id, ITEMS), gy = I.heightAt(x, z) + 0.04; addW(m, x, fromY ?? gy, z); m.rotation.y = Math.random() * 6.28; upgrade(m, id);
   const p = { id, m, x, z, y: fromY ?? gy, gy, vy: fromY != null ? 0 : null, kind }; pickups.push(p); return p;
 }
 function removePickup(p) { world.remove(p.m); disposeGeo(p.m); pickups.splice(pickups.indexOf(p), 1); }
@@ -147,10 +151,16 @@ function setHome(x, z, quiet) {
   if (!quiet) tween(0.4, k => m.scale.setScalar(0.3 + 0.7 * ease(k)));
 }
 const FURN_R = { chair: 0.35, table: 0.55, bench: 0.65, fence: 0.45, lantern: 0.25, firepit: 0.5, planter: 0.55 };
+const furnR = id => ITEMS[id].r ?? FURN_R[id] ?? 0.4;
+// Swap a placeholder group's contents for the item's real model once it loads (no-op in the classic look).
+function upgrade(g, id, onDone) {
+  const it = ITEMS[id]; if (!it.model) return;
+  MA.fitted(it.model, it.fit).then(m => { if (!g.parent) return; g.clear(); g.add(nofc(m)); if (it.glow) g.add(nofc(mesh(new THREE.SphereGeometry(0.55, 10, 8), B('#ffe08a', 0.12), 0, it.glow, 0))); onDone && onDone(m); }).catch(() => { });
+}
 function spawnFurn(f) {
   const m = MD.furnMesh(f.id); m.rotation.y = f.r || 0; addW(m, f.x, I.heightAt(f.x, f.z), f.z);
-  m.traverse(o => { if (o.userData.flame) flames.push(o); });
-  const c = { x: f.x, z: f.z, r: FURN_R[f.id] || 0.4 }; cols.push(c); furnObjs.push({ f, m, c, x: f.x, z: f.z });
+  m.traverse(o => { if (o.userData.flame) flames.push(o); }); upgrade(m, f.id);
+  const c = { x: f.x, z: f.z, r: furnR(f.id) }; if (c.r > 0) cols.push(c); furnObjs.push({ f, m, c, x: f.x, z: f.z });
 }
 const plantStage = p => Math.max(0, Math.min(p.t === 'flower' ? 2 : 4, dayNum() - p.day));
 function spawnPlant(p) {
@@ -556,7 +566,7 @@ async function dig(s) {
 }
 function pickFurn(o) {
   if (!addItem(o.f.id)) { toast('Your pockets are full!'); return; }
-  world.remove(o.m); cols.splice(cols.indexOf(o.c), 1); furnObjs.splice(furnObjs.indexOf(o), 1); G.furn.splice(G.furn.indexOf(o.f), 1); sfx.tick(); save();
+  world.remove(o.m); if (cols.includes(o.c)) cols.splice(cols.indexOf(o.c), 1); furnObjs.splice(furnObjs.indexOf(o), 1); G.furn.splice(G.furn.indexOf(o.f), 1); sfx.tick(); save();
 }
 
 /* ---------- placement ---------- */
@@ -564,8 +574,8 @@ const GOOD = B('#7fe07a', 0.5), BAD = B('#ff6b6b', 0.5);
 function startPlacing(id) {
   closePanel(); const it = ITEMS[id];
   const g = id === 'tentkit' ? MD.tentMesh() : it.place === 'flower' ? MD.flowerMesh(it.col, 2) : it.place === 'sapling' ? MD.saplingMesh(1) : MD.furnMesh(id);
-  g.traverse(o => { if (o.isMesh) o.material = GOOD; }); addW(g);
-  PL = { id, g, r: id === 'tentkit' ? 1.15 : it.place === 'furn' ? (FURN_R[id] || 0.4) + 0.15 : 0.35, rot: 0, d: id === 'tentkit' ? 2.4 : 1.4, ok: false };
+  g.traverse(o => { if (o.isMesh) o.material = GOOD; }); addW(g); if (it.place === 'furn') upgrade(g, id);
+  PL = { id, g, r: id === 'tentkit' ? 1.15 : it.place === 'furn' ? Math.max(0.35, furnR(id) + 0.15) : 0.35, rot: 0, d: id === 'tentkit' ? 2.4 : 1.4, ok: false };
   $('placeBar').hidden = false; $('turnBtn').hidden = it.place !== 'furn'; toast(it.place === 'furn' ? 'Walk to a spot · Turn to rotate' : 'Walk to a spot you like');
 }
 function stopPlacing() { if (!PL) return; world.remove(PL.g); PL = null; $('placeBar').hidden = true; }
@@ -777,14 +787,22 @@ function renderCraft() {
     if (G.state === S.BUG && r.id === 'net') { closePanel(); setTool('net'); $('toolBtn').classList.add('ping'); bubble(maple, 'Net in hand! Now find a bug and tiptoe…'); save(); return; }
     renderCraft(); save(); };
 }
-const shopList = () => [...SHOP, ...(ev('halloween') ? [{ id: 'candy', cost: 120 }] : [])];
+function furnStock() {
+  const r = mulberry(hash(G.seed, dayNum(), 'stock')), all = Object.values(ITEMS).filter(it => it.cat && (!it.season || it.season === season) && (!it.event || ev(it.event)));
+  const special = all.filter(it => it.event || it.season), pool = all.filter(it => !it.event && !it.season), out = special.slice(0, 2);
+  while (out.length < 6 && pool.length) out.push(pool.splice((r() * pool.length) | 0, 1)[0]);
+  return out.map(it => ({ id: it.id, cost: it.cost, today: 1 }));
+}
+const shopList = () => [...(G.state >= S.FREE ? furnStock() : []), ...SHOP, ...(ev('halloween') ? [{ id: 'candy', cost: 120 }] : [])];
 function renderShop() {
   $('pTitle').textContent = 'Maple’s stall';
   tabs([['buy', 'Buy'], ['sell', 'Sell']], 'buy', k => { if (k === 'sell') { panel.type = 'bag'; panel.mode = 'sell'; renderPanel(); } });
   const list = shopList().filter(x => !(x.once && G.bought[x.id]) && !(x.id === 'up:cabin' && (!G.tent || G.cabin)));
-  $('pBody').innerHTML = `<p class="sub">You have ${G.money.toLocaleString()} sand dollars.</p>` + list.map(x => { const it = ITEMS[x.id] || {}; const name = x.name || it.name;
+  const row = x => { const it = ITEMS[x.id] || {}; const name = x.name || it.name;
     const icon = x.id.startsWith('up:') ? `<svg viewBox="0 0 40 40">${x.id === 'up:cabin' ? '<path d="M6 20 20 8l14 12v14H6z" fill="#e8d2a8"/><path d="M4 21 20 7l16 14" stroke="#d9634a" stroke-width="4" fill="none"/><rect x="17" y="24" width="6" height="10" fill="#8a5a34"/>' : '<path d="M8 15h24l-2 19H10z" fill="#e8834f"/><path d="M14 15c0-8 12-8 12 0" fill="none" stroke="#e8834f" stroke-width="3"/><path d="M20 19v10M15 24h10" stroke="#fff" stroke-width="3"/>'}</svg>` : ico(x.id);
-    return `<div class="rc">${icon}<div><b>${esc(name)}</b><small>${esc(x.desc || (it.kind === 'tool' ? `${it.dur || '∞'} uses` : it.kind === 'seed' ? 'Plant on grass. Grows over a few days.' : it.kind === 'special' ? 'Makes fish come to you' : ''))}</small></div><span class="cost">${x.cost.toLocaleString()}</span><button data-b="${x.id}" ${G.money >= x.cost ? '' : 'disabled'}>Buy</button></div>`; }).join('');
+    return `<div class="rc">${icon}<div><b>${esc(name)}</b><small>${esc(x.desc || (it.kind === 'tool' ? `${it.dur || '∞'} uses` : it.kind === 'seed' ? 'Plant on grass. Grows over a few days.' : it.kind === 'special' ? 'Makes fish come to you' : it.kind === 'furn' ? 'Furniture to place anywhere outside' : ''))}</small></div><span class="cost">${x.cost.toLocaleString()}</span><button data-b="${x.id}" ${G.money >= x.cost ? '' : 'disabled'}>Buy</button></div>`; };
+  const tod = list.filter(x => x.today), rest = list.filter(x => !x.today);
+  $('pBody').innerHTML = `<p class="sub">You have ${G.money.toLocaleString()} sand dollars.</p>` + (tod.length ? `<div class="log"><h3>Today’s furniture <small>new stock every day</small></h3></div>` + tod.map(row).join('') + `<div class="log"><h3>Always in stock</h3></div>` : '') + rest.map(row).join('');
   $('pBody').onclick = e => { const b = e.target.closest('button[data-b]'); if (!b) return; const x = shopList().find(s => s.id === b.dataset.b); if (G.money < x.cost) return;
     if (x.id === 'up:pockets') { G.slots += 10; G.bought[x.id] = 1; }
     else if (x.id === 'up:cabin') { G.cabin = true; G.bought[x.id] = 1; setHome(G.tent[0], G.tent[1]); }
@@ -793,7 +811,7 @@ function renderShop() {
 }
 function renderPhone() {
   const p = panel; p.tab = p.tab || 'map'; $('pTitle').textContent = G.island || 'Island phone';
-  tabs([['map', 'Map'], ['log', 'Critter log'], ['tasks', 'Today']], p.tab, k => { p.tab = k; renderPhone(); });
+  tabs([['map', 'Map'], ['log', 'Critter log'], ['tasks', 'Today'], ['settings', 'Settings']], p.tab, k => { p.tab = k; renderPhone(); });
   if (p.tab === 'map') {
     $('pBody').innerHTML = '<canvas id="phoneMap" width="640" height="640" aria-label="Island map"></canvas><div class="legend"><span><i style="background:#e8834f"></i>Camp</span><span><i style="background:#5aa0d8"></i>Home</span><span><i style="background:#b48cff"></i>Neighbours</span><span><i style="background:#d9bd8c"></i>Slopes</span><span><i style="background:#8f6e48"></i>Cliffs</span></div>';
     const marks = [{ x: I.CAMP.x, z: I.CAMP.z, col: '#e8834f', label: 'Camp' }];
@@ -801,6 +819,12 @@ function renderPhone() {
     for (const n of npcs) if (n.id !== 'maple') marks.push({ x: n.home.x, z: n.home.z, dot: '#b48cff', r: 9 });
     marks.push({ x: player.position.x, z: player.position.z, arrow: player.rotation.y });
     drawMap($('phoneMap'), I, marks);
+  } else if (p.tab === 'settings') {
+    $('pBody').innerHTML = `<div class="log"><h3>Look</h3><p class="sub">Switch between the real 3D models and the original simple shapes. The island reloads to apply it; your save is kept.</p>
+      <div class="tabs" id="lookOpts"><button data-l="models" class="${MA.look.models ? 'on' : ''}">3D models</button><button data-l="classic" class="${MA.look.models ? '' : 'on'}">Classic shapes</button></div>
+      <h3>Sound</h3><div class="tabs" id="sndOpts"><button data-s="1" class="${snd.on ? 'on' : ''}">On</button><button data-s="0" class="${snd.on ? '' : 'on'}">Off</button></div></div>`;
+    $('lookOpts').onclick = e => { const b = e.target.closest('button'); if (!b || (b.dataset.l === 'models') === MA.look.models) return; MA.setLook(b.dataset.l === 'models'); save(); const u = new URL(location.href); u.searchParams.delete('look'); location.href = u.href; };
+    $('sndOpts').onclick = e => { const b = e.target.closest('button'); if (!b) return; setSound(b.dataset.s === '1'); G.sound = snd.on; $('sndBtn').textContent = snd.on ? 'Sound on' : 'Sound off'; save(); renderPhone(); };
   } else if (p.tab === 'log') {
     const sec = (title, arr, pre) => { const got = arr.filter(x => G.log[pre + x.id]).length;
       return `<h3>${title} <small>${got}/${arr.length}</small></h3><div class="lg">` + arr.map(x => { const id = pre + x.id, k = G.log[id]; return `<div class="${k ? '' : 'unk'}">${ico(id)}${k ? `${esc(x.name)}<br><small>${x.price.toLocaleString()}</small>` : `???<br><small>${pre === 'fish:' ? x.where + (x.high ? ', high up' : '') : pre === 'bug:' ? (x.h[1] - x.h[0] === 24 ? 'any time' : x.h[0] > x.h[1] ? 'night' : 'day') : 'buried'}${x.s ? '<br>' + x.s.join(', ') : ''}</small>`}</div>`; }).join('') + '</div>'; };
@@ -877,7 +901,7 @@ function refreshEvents() { EV = G ? eventsOn(now(), G.seed) : []; }
 function buildDecor() {
   const C = I.CAMP;
   if (ev('festive')) { const t = MD.festiveTree(); addW(t, C.x - 4.8, BASE, C.z + 4.3); cols.push({ x: C.x - 4.8, z: C.z + 4.3, r: 1.4 }); decor.tree = t; }
-  if (ev('halloween')) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + 0.2, x = C.x + Math.cos(a) * 6.6, z = C.z + Math.sin(a) * 6.6; if (cols.some(c => Math.hypot(c.x - x, c.z - z) < c.r + 0.5)) continue; const p = MD.pumpkin(); p.rotation.y = Math.atan2(C.x - x, C.z - z); addW(p, x, I.heightAt(x, z), z); cols.push({ x, z, r: 0.35 }); decor.pumpkins.push(p); }
+  if (ev('halloween')) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + 0.2, x = C.x + Math.cos(a) * 6.6, z = C.z + Math.sin(a) * 6.6; if (cols.some(c => Math.hypot(c.x - x, c.z - z) < c.r + 0.5)) continue; const p = MD.pumpkin(); p.rotation.y = Math.atan2(C.x - x, C.z - z); addW(p, x, I.heightAt(x, z), z); upgrade(p, 'jackolantern'); cols.push({ x, z, r: 0.35 }); decor.pumpkins.push(p); }
 }
 const CONTEST = { fishcon: { host: 'pip', name: 'Fishing tourney', what: 'fish', tool: 'rod', spot: () => [1.6, I.DOCK.z0 - 1.6] }, bugcon: { host: 'clove', name: 'Bug-off', what: 'bugs', tool: 'net', spot: () => [I.CAMP.x + 6.2, I.CAMP.z + 5.4] } };
 const conOpen = k => playing && G && G.villOn && ev(k) && hourNow() >= 9 && hourNow() < 18;
@@ -1026,6 +1050,8 @@ $('liveBtn').onclick = () => {
 };
 function begin() { player.visible = true; $('title').hidden = true; $('hud').hidden = false; playing = true; setMoney(G.money); setTool(curTool()); $('sndBtn').textContent = snd.on ? 'Sound on' : 'Sound off'; updateNote(); }
 let saved = loadSave();
+$('lookBtn').textContent = MA.look.models ? 'Look: 3D models' : 'Look: classic shapes';
+$('lookBtn').onclick = () => { MA.setLook(!MA.look.models); const u = new URL(location.href); u.searchParams.delete('look'); location.href = u.href; };
 $('newBtn').onclick = () => {
   if (saved && !$('newBtn').dataset.sure) { $('newBtn').dataset.sure = 1; $('newBtn').textContent = 'Start over? Tap again'; return; }
   initAudio(); showPick();

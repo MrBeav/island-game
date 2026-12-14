@@ -105,6 +105,8 @@ export function cabinMesh() {
 }
 export function furnMesh(id) {
   const g = new G.Group(), w = M('#b07a4a'), d = M('#8a5a34');
+  furnMesh.known = furnMesh.known || new Set(['chair', 'table', 'bench', 'fence', 'lantern', 'firepit', 'planter', 'blossomlamp', 'icelamp', 'snowman', 'leafpile', 'shelllamp', 'trophy']);
+  if (!furnMesh.known.has(id)) { g.add(mesh(new G.BoxGeometry(0.6, 0.5, 0.6), M('#c49a6a'), 0, 0.25, 0), mesh(new G.BoxGeometry(0.62, 0.06, 0.62), M('#8a5a34'), 0, 0.52, 0)); return g; }
   if (id === 'chair') { g.add(mesh(new G.BoxGeometry(0.5, 0.08, 0.5), w, 0, 0.42, 0), mesh(new G.BoxGeometry(0.5, 0.55, 0.08), w, 0, 0.72, -0.21)); for (const x of [-0.2, 0.2]) for (const z of [-0.2, 0.2]) g.add(mesh(new G.BoxGeometry(0.06, 0.42, 0.06), d, x, 0.21, z)); }
   if (id === 'table') { g.add(mesh(new G.BoxGeometry(1.1, 0.08, 0.8), w, 0, 0.62, 0)); for (const x of [-0.45, 0.45]) for (const z of [-0.3, 0.3]) g.add(mesh(new G.BoxGeometry(0.07, 0.6, 0.07), d, x, 0.3, z)); }
   if (id === 'bench') { const l = mesh(new G.CylinderGeometry(0.2, 0.2, 1.4, 8), w, 0, 0.42, 0); l.rotation.z = Math.PI / 2; g.add(l); g.add(mesh(new G.BoxGeometry(0.15, 0.25, 0.3), d, -0.5, 0.12, 0), mesh(new G.BoxGeometry(0.15, 0.25, 0.3), d, 0.5, 0.12, 0)); }

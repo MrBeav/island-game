@@ -68,6 +68,13 @@ Try any date or time with URL parameters, e.g. `?date=2026-12-31&hour=21` for Ne
 
 Conversion: FBX → Three.js `FBXLoader` → `GLTFExporter` (keeping only the `swim` and `flop` clips), then `gltf-transform optimize --compress quantize`. `tools/preview.html?m=Clownfish,Shark` renders models for a quick check.
 
+Furniture, props, pond plants and resources come from **KayKit** packs by Kay Lousberg (CC0, from the free versions on GitHub): Furniture Bits, Halloween Bits, City Builder Bits, Restaurant Bits and Medieval Hexagon. They're in `assets/models/kk/`, with item icons rendered by `tools/thumb.html` into `assets/icons/`. Maple's stall stocks six catalogue items a day, plus seasonal and Halloween pieces.
+
+## Classic look and reverting
+
+- **In the game:** Phone → Settings → Look lets you switch between *3D models* and *Classic shapes* (also on the title screen, or add `?look=classic` to the URL). Saves are untouched.
+- **In git:** the branch `classic-look` is the game exactly as it was before any model packs were added. To go back for good: `git checkout main && git reset --hard classic-look && git push --force` (or ask Claude to do it).
+
 ## Free asset packs for later
 
 All CC0: Quaternius (Stylized Nature MegaKit, animated animals), KayKit (Forest Nature, Furniture Bits) and Kenney (Survival Kit, Food Kit). Use the glTF/GLB downloads and load them with `GLTFLoader` in place of the functions in `js/models.js`.

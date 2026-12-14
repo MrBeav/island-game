@@ -155,6 +155,31 @@ add('sapling', { name: 'Fruit sapling', price: 100, stack: 10, kind: 'seed', pla
 add('bait', { name: 'Fish bait', price: 50, stack: 10, kind: 'special', use: 'bait', icon: ICON.bait });
 for (const [id, n, p] of [['chair', 'Wooden chair', 240], ['table', 'Wooden table', 360], ['bench', 'Log bench', 330], ['fence', 'Wooden fence', 120], ['lantern', 'Lantern', 900], ['firepit', 'Fire pit', 500], ['planter', 'Flower planter', 400]])
   add(id, { name: n, price: p, stack: id === 'fence' ? 10 : 1, kind: 'furn', place: 'furn', icon: ICON[id] });
+// Furniture catalogue, using KayKit models (CC0). [id, name, shop price, model, fit, collider radius, extra]
+export const CATALOG = [
+  ['armchair', 'Armchair', 1600, 'kk/armchair', { h: 0.8 }, 0.42], ['stool', 'Wooden stool', 600, 'kk/chair_stool_wood', { h: 0.5 }, 0.28],
+  ['couch', 'Comfy couch', 2600, 'kk/couch_pillows', { h: 0.72 }, 0.7], ['bed', 'Single bed', 3000, 'kk/bed_single_A', { h: 0.5 }, 0.75],
+  ['diningtable', 'Dining table', 2200, 'kk/table_medium', { h: 0.62 }, 0.55], ['lowtable', 'Low table', 1200, 'kk/table_low', { h: 0.32 }, 0.5],
+  ['sidetable', 'Side table', 800, 'kk/table_small', { h: 0.45 }, 0.32], ['floorlamp', 'Floor lamp', 1400, 'kk/lamp_standing', { h: 1.45 }, 0.25, { glow: 1.25 }],
+  ['tablelamp', 'Table lamp', 900, 'kk/lamp_table', { h: 0.55 }, 0.22, { glow: 0.45 }], ['cactus', 'Potted cactus', 700, 'kk/cactus_medium_A', { h: 0.6 }, 0.3],
+  ['minicactus', 'Little cactus', 400, 'kk/cactus_small_A', { h: 0.35 }, 0.2], ['rug', 'Oval rug', 1000, 'kk/rug_oval_A', { w: 1.7 }, 0],
+  ['stripedrug', 'Striped rug', 1000, 'kk/rug_rectangle_stripes_A', { w: 1.7 }, 0], ['bookshelf', 'Bookshelf', 2400, 'kk/shelf_B_large_decorated', { h: 1.25 }, 0.45],
+  ['cabinet', 'Cabinet', 2000, 'kk/cabinet_medium_decorated', { h: 0.85 }, 0.42], ['frame', 'Picture frame', 800, 'kk/pictureframe_standing_A', { h: 0.7 }, 0.28],
+  ['books', 'Pile of books', 300, 'kk/book_set', { h: 0.28 }, 0.2], ['pillow', 'Floor pillow', 400, 'kk/pillow_A', { h: 0.22 }, 0.28],
+  ['parkbench', 'Park bench', 1800, 'kk/bench', { w: 1.5 }, 0.6], ['hydrant', 'Fire hydrant', 900, 'kk/firehydrant', { h: 0.6 }, 0.22],
+  ['bush', 'Round bush', 600, 'kk/bush', { h: 0.7 }, 0.38], ['carrotcrate', 'Crate of carrots', 900, 'kk/crate_carrots', { w: 0.9 }, 0.42],
+  ['tomatocrate', 'Crate of tomatoes', 900, 'kk/crate_tomatoes', { w: 0.9 }, 0.42], ['barrel', 'Barrel', 800, 'kk/barrel', { h: 0.75 }, 0.32],
+  ['wheelbarrow', 'Wheelbarrow', 1500, 'kk/wheelbarrow', { w: 1.2 }, 0.45], ['crate', 'Wooden crate', 600, 'kk/crate_A_big', { h: 0.7 }, 0.4],
+  ['flagred', 'Red flag', 700, 'kk/flag_red', { h: 1.6 }, 0.2], ['flagblue', 'Blue flag', 700, 'kk/flag_blue', { h: 1.6 }, 0.2],
+  ['bucket', 'Water bucket', 500, 'kk/bucket_water', { h: 0.42 }, 0.22], ['sack', 'Flour sack', 400, 'kk/sack', { h: 0.45 }, 0.28],
+  ['pumpkin', 'Pumpkin', 500, 'kk/pumpkin_orange', { h: 0.4 }, 0.3, { season: 'autumn' }], ['yellowpumpkin', 'Yellow pumpkin', 400, 'kk/pumpkin_yellow_small', { h: 0.32 }, 0.25, { season: 'autumn' }],
+  ['jackolantern', 'Jack-o’-lantern', 1500, 'kk/pumpkin_orange_jackolantern', { h: 0.55 }, 0.35, { event: 'halloween', glow: 0.3 }],
+  ['candles', 'Candles', 600, 'kk/candle_triple', { h: 0.35 }, 0.2, { event: 'halloween', glow: 0.3 }], ['ironfence', 'Spooky fence', 700, 'kk/fence', { w: 1.1 }, 0.45, { event: 'halloween' }],
+];
+for (const [id, name, cost, model, fit, r, extra] of CATALOG) add(id, { name, price: Math.round(cost / 4), cost, kind: 'furn', place: 'furn', model, fit, r, cat: 1, icon: `<image href="assets/icons/${id}.png" x="0" y="0" width="40" height="40"/>`, ...(extra || {}) });
+ITEMS.chair.model = 'kk/chair_A_wood'; ITEMS.chair.fit = { h: 0.95 }; ITEMS.table.model = 'kk/table_medium'; ITEMS.table.fit = { h: 0.62 };
+ITEMS.lantern.model = 'kk/lantern_standing'; ITEMS.lantern.fit = { h: 0.85 }; ITEMS.lantern.glow = 0.55;
+ITEMS.wood.model = 'kk/resource_lumber'; ITEMS.wood.fit = { w: 0.6 }; ITEMS.stone.model = 'kk/resource_stone'; ITEMS.stone.fit = { w: 0.45 };
 add('moneybag', { name: 'Bag of sand dollars', price: 0, kind: 'special', icon: ICON.moneybag });
 for (const [id, n, p] of [['petal', 'Cherry blossom petal', 100], ['snowflake', 'Snowflake', 100], ['leaf', 'Maple leaf', 60], ['summershell', 'Summer shell', 120], ['egg', 'Bunny egg', 50], ['starfrag', 'Star fragment', 500]])
   add(id, { name: n, price: p, stack: 30, kind: 'mat', icon: ICON[id] });

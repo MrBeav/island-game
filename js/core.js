@@ -1,5 +1,6 @@
 // Island Life — core: renderer, curved-world materials, helpers, audio, tweens, dialogue, toasts
 import * as THREE from 'three';
+import { startMusic } from './music.js';
 export { THREE };
 
 export const $ = id => document.getElementById(id);
@@ -50,7 +51,7 @@ export function bend(m, waves) {
 const mats = {};
 export function M(c, smooth) { const k = c + (smooth ? 's' : 'f'); return mats[k] || (mats[k] = bend(new THREE.MeshLambertMaterial({ color: c, flatShading: !smooth }))); }
 const tmats = {};
-export function MT(m) { const k = m.uuid; if (!tmats[k]) { const t = m.clone(); t.transparent = true; t.opacity = 0.28; t.depthWrite = false; tmats[k] = bend(t); } return tmats[k]; }
+export function MT(m) { const k = m.uuid; if (!tmats[k]) { const t = m.clone(); t.transparent = true; t.opacity = 0.28; t.depthWrite = false; if (t.alphaTest) t.alphaTest = 0.1; tmats[k] = bend(t); } return tmats[k]; }
 const bmats = {};
 export function B(c, o = 1) { const k = c + o; return bmats[k] || (bmats[k] = bend(new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, depthWrite: o >= 1 }))); }
 export const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); return o; };
@@ -65,6 +66,7 @@ export function updTweens(dt) { for (let i = tweens.length - 1; i >= 0; i--) { c
 
 /* ---------- audio ---------- */
 export const snd = { on: true };
+export const musicState = { get: null };
 let AC = null, master = null, rainGain = null;
 export function initAudio() {
   if (AC) return;
@@ -74,8 +76,7 @@ export function initAudio() {
     const mk = (freq, vol) => { const s = AC.createBufferSource(); s.buffer = b; s.loop = true; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq; const g = AC.createGain(); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(master); s.start(); return g; };
     const wv = mk(420, 0.05); const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 0.12; lg.gain.value = 0.035; l.connect(lg); lg.connect(wv.gain); l.start();
     rainGain = mk(2400, 0);
-    const sc = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3]; let step = 0;
-    setInterval(() => { if (!snd.on || document.hidden) return; step++; if (step % 8 === 0) tone(sc[[0, 3, 4, 2][(step / 8 | 0) % 4]] / 2, 1.4, 'sine', 0.05); if (Math.random() < 0.5) tone(sc[(Math.random() * sc.length) | 0], 0.9, 'sine', 0.032); }, 480);
+    startMusic(AC, master, () => musicState.get && musicState.get());
   } catch (e) { AC = null; }
 }
 export function setSound(on) { snd.on = on; if (master) master.gain.value = on ? 0.7 : 0; }

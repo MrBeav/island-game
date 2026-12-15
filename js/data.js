@@ -207,6 +207,7 @@ export const SHOP = [
   { id: 'seed:red', cost: 80 }, { id: 'seed:yellow', cost: 80 }, { id: 'seed:white', cost: 80 }, { id: 'seed:purple', cost: 80 },
   { id: 'sapling', cost: 400 }, { id: 'bait', cost: 200 }, { id: 'rod', cost: 400 }, { id: 'rod2', cost: 2500 }, { id: 'rod3', cost: 8000 }, { id: 'net', cost: 400 }, { id: 'axe', cost: 800 }, { id: 'shovel', cost: 800 },
   { id: 'up:pockets', cost: 3000, name: 'Bigger pockets', desc: '+10 pocket slots', once: 1 },
+  { id: 'plotkit', cost: 3000, desc: 'Lets a new neighbour move in' }, { id: 'bridgekit', cost: 4000, desc: 'Build your own bridge across the river' }, { id: 'inclinekit', cost: 3500, desc: 'Build a slope up a cliff' },
   { id: 'up:cabin', cost: 9800, name: 'Cabin upgrade', desc: 'Turns your tent into a cosy cabin', once: 1 },
 ];
 export const VILLAGERS = [
@@ -220,6 +221,58 @@ export const VILLAGERS = [
     hi: ['Oh, hi! I was just counting butterflies. I lost count. Twice.', 'The flowers here are so friendly.', 'Good to see you! Have you climbed the cliffs yet?'],
     chat: ['Bugs scare easily. If you tiptoe instead of running, they won’t fly off.', 'A ladder would get you up any cliff. Maple has notes on making one.', 'I want to plant flowers everywhere. Everywhere!'] },
 ];
+// Animals who might move in later (the first three arrive with the story)
+VILLAGERS.push(
+  { id: 'biscuit', name: 'Biscuit', species: 'dog', model: 'ch/Pug', col: '#d9b48a', belly: '#f3e2c8', tag: '#c08040', pitch: 1.1, likes: ['fruit', 'bug'],
+    hi: ['Woof-hello! Want to go for a run? Or a nap? Both?', 'I buried something near here. I forget what.', 'You smell like the beach. I love the beach!'], chat: ['Digging is my favourite hobby. Star-shaped cracks are the best spots!', 'I chased my tail for an hour today. Personal best.', 'Neighbours who chat every day make the island feel like home.'] },
+  { id: 'daisy', name: 'Daisy', species: 'cow', model: 'ch/Cow', col: '#ffffff', belly: '#f2c0c8', tag: '#cc2d37', pitch: 0.9, likes: ['seed', 'fruit'],
+    hi: ['Mooorning! Or afternoon. Time is a meadow.', 'The grass here tastes like sunshine.', 'Oh hello, sweet pea!'], chat: ['Flowers grow over a few days. Plant some near my tent?', 'I counted the clouds today. Seven. Very relaxing.', 'Have you visited the museum? Hoot talks about fossils for HOURS.'] },
+  { id: 'mochi', name: 'Mochi', species: 'cat', col: '#f2f0ea', belly: '#ffffff', tag: '#e88fb0', pitch: 1.35, likes: ['fish'],
+    hi: ['Meow there. You may pet me. Briefly.', 'I napped in a sunbeam. It was a good sunbeam.', 'Oh, it’s you! My favourite human, probably.'], chat: ['Fish taste best fresh. Not that I’d know. Ahem.', 'The dock at night is the perfect place for staring at the sea.', 'Rare fish appear when it rains. I simply know things.'] },
+  { id: 'pepper', name: 'Pepper', species: 'rabbit', col: '#c9a07a', belly: '#f6e6d2', tag: '#8a5a8a', pitch: 1.5, likes: ['seed', 'fruit'],
+    hi: ['Hop hop hello!', 'I’ve been up since dawn! Running laps!', 'You look like you need a carrot. Everyone does.'], chat: ['I hopped up a cliff slope today. Well, three of them.', 'Planting a sapling? It takes four days to become a tree!', 'I’d love a garden full of flowers around my tent.'] },
+  { id: 'bruno', name: 'Bruno', species: 'bear', col: '#8a5a3c', belly: '#d9b48a', tag: '#5a3a2a', pitch: 0.7, likes: ['fish', 'fruit'],
+    hi: ['Hrm. Hello there.', 'Good day for a long sit.', 'You’re working hard. Good. Me? Napping later.'], chat: ['Salmon in autumn. Best time of year.', 'Big furniture makes a home feel solid.', 'If a rock gives you money, hit it again. And again.'] },
+  { id: 'lily', name: 'Lily', species: 'frog', col: '#7cc66a', belly: '#e9f2c0', tag: '#3f8f3c', pitch: 1.25, likes: ['bug', 'shell'],
+    hi: ['Ribbit! Lovely and damp today.', 'Have you seen the lily pads? I designed them. Not really.', 'Hello hello!'], chat: ['Fireflies come out by the water at night.', 'Ponds hide goldfish. Shiny little things!', 'I collect seashells. They remind me of puddles.'] },
+  { id: 'rusty', name: 'Rusty', species: 'fox', col: '#e07a3a', belly: '#fff2e0', tag: '#c0502a', pitch: 1.05, likes: ['fossil', 'bug'],
+    hi: ['Hey hey! Got any treasure?', 'I’ve got a plan. It’s a secret. It’s a nap.', 'Look who it is!'], chat: ['Fossils! Hoot says I should donate mine. Maybe.', 'Shake trees after rain. Something always falls out. Probably.', 'The lucky rock moves every day. Find it!'] },
+  { id: 'pebble', name: 'Pebble', species: 'penguin', col: '#3a3f52', belly: '#ffffff', tag: '#3a6ad0', pitch: 1.2, likes: ['fish', 'snowflake'],
+    hi: ['Brr-illiant to see you!', 'Is it cold? I can’t tell. I’m always fine.', 'Waddle waddle, hello!'], chat: ['Winter is the best. Snowflakes make lovely lanterns.', 'I slid down a slope on my tummy. Ten out of ten.', 'Big fish lurk off the end of the dock.'] },
+  { id: 'clover', name: 'Clover', species: 'sheep', col: '#fbf7ef', belly: '#ffffff', tag: '#7aa86a', pitch: 1.0, likes: ['seed', 'conch'],
+    hi: ['Baa-hello, dear!', 'My wool is extra fluffy today.', 'Oh, what a lovely surprise!'], chat: ['A comfy rug ties a room together, you know.', 'I love wallpaper with little patterns.', 'Your home rating goes up with more furniture. And lamps!'] },
+);
+export const STARTERS = ['bramble', 'pip', 'clove'];
+
+// Outfits from Quaternius' Ultimate Animated Character pack. [model, name, cost (0 = starter)]
+export const OUTFITS = [
+  ['Casual_Male', 'Casual tee', 0], ['Casual_Female', 'Casual top', 0], ['Casual2_Male', 'Hoodie', 0], ['Casual2_Female', 'Comfy jumper', 0],
+  ['Casual3_Male', 'Weekend shirt', 0], ['Casual3_Female', 'Sunny dress', 0], ['Casual_Bald', 'Casual tee (no hair)', 600],
+  ['Kimono_Male', 'Kimono', 2400], ['Kimono_Female', 'Floral kimono', 2400], ['Chef_Male', 'Chef whites', 1800], ['Chef_Female', 'Chef apron', 1800],
+  ['Cowboy_Male', 'Cowboy', 2000], ['Cowboy_Female', 'Cowgirl', 2000], ['Pirate_Male', 'Pirate captain', 2600], ['Pirate_Female', 'Pirate', 2600],
+  ['Suit_Male', 'Smart suit', 3000], ['Suit_Female', 'Smart suit (skirt)', 3000], ['OldClassy_Male', 'Old-fashioned gent', 2200], ['OldClassy_Female', 'Old-fashioned lady', 2200],
+  ['Worker_Male', 'Builder', 1500], ['Worker_Female', 'Builder (overalls)', 1500], ['Wizard', 'Wizard robes', 3500], ['Witch', 'Witch outfit', 3500],
+  ['Viking_Male', 'Viking', 2800], ['Viking_Female', 'Shieldmaiden', 2800], ['Ninja_Male', 'Ninja', 2600], ['Ninja_Female', 'Ninja (red)', 2600],
+  ['Doctor_Female_Young', 'Lab coat', 1800], ['Doctor_Male_Young', 'Doctor’s coat', 1800], ['Elf', 'Elf tunic', 3000],
+];
+export const SKINS = ['#ffe0c4', '#f5c9a0', '#e0a878', '#c0845a', '#8d5a3c', '#5e3a26'];
+export const HAIRS = ['#2b2230', '#5b3a29', '#a0663a', '#e8c070', '#f2f0ea', '#e8834f', '#5aa0d8', '#e88fb0'];
+export const CLOTHES = [null, '#f2c94c', '#e2503f', '#5fb85a', '#5aa0d8', '#b48cff', '#ffffff', '#3a3f52', '#e88fb0'];
+
+// Wallpaper and flooring: [id, name, cost, kind, colours, pattern]
+export const DECOR = [
+  ['wall_cream', 'Cream wallpaper', 0, 'wall', ['#f6ecd6', '#efe2c4'], 'plain'], ['wall_mint', 'Mint stripes', 900, 'wall', ['#d8f0e0', '#bfe3cc'], 'stripes'],
+  ['wall_rose', 'Rose dots', 900, 'wall', ['#f8dbe2', '#e8a8b8'], 'dots'], ['wall_sky', 'Night sky', 1400, 'wall', ['#24345e', '#f6e58a'], 'stars'],
+  ['wall_wood', 'Wood panels', 1200, 'wall', ['#c49a6a', '#a87e52'], 'planks'], ['wall_brick', 'Brick wall', 1200, 'wall', ['#c4644a', '#e8d6c0'], 'bricks'],
+  ['floor_wood', 'Wooden floor', 0, 'floor', ['#c49a6a', '#b08452'], 'planks'], ['floor_check', 'Checker tiles', 1000, 'floor', ['#f2efe6', '#3a3f52'], 'checks'],
+  ['floor_grass', 'Grass mat', 900, 'floor', ['#7cc66a', '#6db85e'], 'plain'], ['floor_blue', 'Blue tiles', 1000, 'floor', ['#8ccbe8', '#6ab0d8'], 'checks'],
+  ['floor_carpet', 'Cosy carpet', 1200, 'floor', ['#c0505a', '#a8424c'], 'plain'],
+];
+const swatch = (c, p) => `<rect x="5" y="5" width="30" height="30" rx="5" fill="${c[0]}" stroke="#0002" stroke-width="1.5"/>` + (p === 'stripes' ? `<path d="M12 5v30M20 5v30M28 5v30" stroke="${c[1]}" stroke-width="3"/>` : p === 'dots' ? `<circle cx="13" cy="13" r="2.5" fill="${c[1]}"/><circle cx="27" cy="20" r="2.5" fill="${c[1]}"/><circle cx="15" cy="28" r="2.5" fill="${c[1]}"/>` : p === 'stars' ? `<path d="M14 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1zM26 22l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="${c[1]}"/>` : p === 'planks' ? `<path d="M5 15h30M5 25h30M18 5v10M12 15v10M24 25v10" stroke="${c[1]}" stroke-width="2"/>` : p === 'bricks' ? `<path d="M5 13h30M5 21h30M5 29h30M14 5v8M26 13v8M14 21v8M26 29v6" stroke="${c[1]}" stroke-width="2"/>` : p === 'checks' ? `<path d="M5 5h10v10H5zM25 5h10v10H25zM15 15h10v10H15zM5 25h10v10H5zM25 25h10v10H25z" fill="${c[1]}"/>` : '');
+for (const [id, name, cost, kind, cols, pat] of DECOR) add(id, { name, price: Math.round(cost / 4), cost, kind, cols, pat, icon: swatch(cols, pat) });
+add('plotkit', { name: 'Housing plot kit', price: 0, kind: 'special', place: 'plot', icon: '<rect x="6" y="18" width="28" height="16" rx="2" fill="#c9a874"/><path d="M8 18l12-10 12 10" stroke="#e8834f" stroke-width="3" fill="none"/><path d="M20 22v8M16 26h8" stroke="#fff" stroke-width="2.5"/>' });
+add('bridgekit', { name: 'Bridge kit', price: 0, kind: 'special', place: 'bridge', icon: '<path d="M4 26c8-10 24-10 32 0" stroke="#a56f42" stroke-width="5" fill="none"/><path d="M8 22v8M20 18v12M32 22v8" stroke="#8a5a34" stroke-width="3"/>' });
+add('inclinekit', { name: 'Incline kit', price: 0, kind: 'special', place: 'incline', icon: '<path d="M4 32h32V12z" fill="#d9bd8c" stroke="#a88a5a" stroke-width="2"/><path d="M10 30l6-4M18 26l6-5M26 21l6-5" stroke="#a88a5a" stroke-width="2"/>' });
 export const TASKS = [
   { k: 'fish', n: [2, 4], t: n => `Catch ${n} fish`, rw: 300 }, { k: 'bug', n: [2, 3], t: n => `Catch ${n} bugs`, rw: 300 },
   { k: 'shake', n: [4, 6], t: n => `Shake ${n} trees`, rw: 150 }, { k: 'sell', n: [800, 2000], t: n => `Sell ${n.toLocaleString()} sand dollars of stuff`, rw: 400, round: 100 },

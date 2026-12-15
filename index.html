@@ -135,6 +135,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #dchoices input{flex:1;min-height:44px;padding:6px 16px;border-radius:22px;border:2px solid #e4d6b4;font:inherit;font-size:17px;color:var(--ink);user-select:text;-webkit-user-select:text}
 #dchoices form button{background:var(--leaf);color:#fff;box-shadow:0 3px 0 var(--leafd)}
 #panel{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#1d3a4a55;padding:12px}
+#panel.ward{place-items:end center;background:none}
+#panel.ward .sheet{max-height:52%}
 #panel .sheet{width:min(520px,100%);max-height:calc(100% - 8px);display:flex;flex-direction:column;background:var(--cream);border-radius:28px;padding:16px 18px 18px;box-shadow:0 6px 0 var(--edge)}
 .ph{display:flex;align-items:center;gap:8px}
 .ph h2{flex:1;margin:0;font-size:24px}
@@ -142,6 +144,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .tabs{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
 .tabs button{min-height:40px;padding:4px 16px;border-radius:20px;background:#f3e8cc;font-weight:500}
 .tabs button.on{background:var(--leaf);color:#fff}
+.sw button{width:42px;min-height:42px;padding:0;border:3px solid #fff;box-shadow:0 2px 0 #e4d6b4}
+.sw button.on{outline:3px solid var(--leaf);outline-offset:1px}
 #pBody{overflow:auto;margin-top:8px;padding:2px}
 #pBody p.sub{margin:0 0 10px;color:var(--soft);font-size:15px}
 .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}

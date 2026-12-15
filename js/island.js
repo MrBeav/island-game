@@ -255,13 +255,23 @@ export function buildIsland(I, q = 1) {
     for (let z = D.z0; z < D.z1; z += 0.48) d.add(mesh(new THREE.BoxGeometry(2.1, 0.1, 0.42), M(Math.round(z * 2) % 2 ? '#b07a4a' : '#a56f42'), 0, D.y - 0.05, z + 0.22));
     for (let z = D.z0 + 1; z < D.z1; z += 2.2) for (const x of [-1, 1]) d.add(mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.8, 6), M('#7a5232'), x, -0.6, z));
     d.userData.dock = 1; grp.add(d); }
-  for (const br of I.BR) {
-    const g2 = new THREE.Group(); g2.position.set(br.x, 0, br.z); g2.rotation.y = Math.atan2(-br.nz, br.nx);
-    for (let u = -br.L; u <= br.L + 0.01; u += 0.45) g2.add(mesh(new THREE.BoxGeometry(0.42, 0.1, 1.9), M(Math.round(u * 2.2) % 2 ? '#b07a4a' : '#a56f42'), u, br.y + 0.15 * (1 - (u / br.L) ** 2) - 0.05, 0));
-    for (const s of [-1, 1]) { const rl = mesh(new THREE.BoxGeometry(br.L * 2, 0.08, 0.08), M('#8a5a34'), 0, br.y + 0.55, s * 0.92); g2.add(rl); for (const u of [-br.L, 0, br.L]) g2.add(mesh(new THREE.BoxGeometry(0.1, 0.55, 0.1), M('#8a5a34'), u, br.y + 0.3 + (u ? 0 : 0.12), s * 0.92)); }
-    grp.add(g2);
-  }
+  for (const br of I.BR) grp.add(bridgeMesh(br));
   return grp;
+}
+
+export function bridgeMesh(br) {
+  const g2 = new THREE.Group(); g2.position.set(br.x, 0, br.z); g2.rotation.y = Math.atan2(-br.nz, br.nx);
+  for (let u = -br.L; u <= br.L + 0.01; u += 0.45) g2.add(mesh(new THREE.BoxGeometry(0.42, 0.1, 1.9), M(Math.round(u * 2.2) % 2 ? '#b07a4a' : '#a56f42'), u, br.y + 0.15 * (1 - (u / br.L) ** 2) - 0.05, 0));
+  for (const s of [-1, 1]) { g2.add(mesh(new THREE.BoxGeometry(br.L * 2, 0.08, 0.08), M('#8a5a34'), 0, br.y + 0.55, s * 0.92)); for (const u of [-br.L, 0, br.L]) g2.add(mesh(new THREE.BoxGeometry(0.1, 0.55, 0.1), M('#8a5a34'), u, br.y + 0.3 + (u ? 0 : 0.12), s * 0.92)); }
+  return g2;
+}
+// A built incline: a dirt slope with low side walls, laid over the cliff.
+export function rampMesh(rp) {
+  const g = new THREE.Group(), px = -rp.dz, pz = rp.dx, geo = new THREE.PlaneGeometry(1, 1, 4, 12), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const v = p.getX(i) * 2.6, u = p.getY(i) * 5.8, y = lerp(rp.h0, rp.h1, (u + 2.9) / 5.8) + 0.04; p.setXYZ(i, rp.x + rp.dx * u + px * v, y, rp.z + rp.dz * u + pz * v); }
+  geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, M('#d9bd8c')));
+  for (const s of [-1, 1]) for (let k = 0; k < 6; k++) { const u = -2.9 + (k + 0.5) * 5.8 / 6, y = lerp(rp.h0, rp.h1, (u + 2.9) / 5.8); const w = mesh(new THREE.BoxGeometry(0.18, y - rp.h0 + 0.3, 5.8 / 6), M('#b08b5e'), rp.x + rp.dx * u + px * s * 1.35, (y + rp.h0) / 2 - 0.1, rp.z + rp.dz * u + pz * s * 1.35); w.rotation.y = Math.atan2(rp.dx, rp.dz); g.add(w); }
+  return g;
 }
 
 /* ---------- 2D map ---------- */

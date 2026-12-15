@@ -39,7 +39,8 @@ Add `?q=low` to the URL for a lighter ground mesh on older phones.
 | `js/data.js` | Items, fish, bugs, fossils, recipes, shop stock, villagers, daily tasks |
 | `js/assets.js` | Loads the GLB models on demand and gives them curved-world materials |
 | `js/models.js` | Every placeholder model, built from primitives. Swap these for glTF models later |
-| `js/main.js` | Game state, world population, interactions, tools, critters, UI panels, story and main loop |
+| `js/music.js` | Original generative soundtrack that changes with the hour, season and weather |
+| `js/main.js` | Game state, world population, interactions, tools, critters, interiors, museum, wardrobe, neighbours, planner, UI panels, story and main loop |
 
 ## Features
 
@@ -52,7 +53,12 @@ Add `?q=low` to the URL for a lighter ground mesh on older phones.
 - **Crafting** with 13 recipes, including placeable furniture.
 - **Planting**: flowers and saplings grow over real days, and saplings become fruit trees.
 - **Maple's stall**: buy seeds, saplings, bait and tools, plus pocket and cabin upgrades; sell anything you find.
-- **Neighbours**: Bramble, Pip and Clove. They wander, chat, take gifts, make daily requests, and build friendship hearts.
+- **Neighbours**: Bramble, Pip and Clove to start, plus 9 more who can move in. Buy a plot kit from Maple, mark a plot, and someone new arrives the next day (or after you rest). Neighbours wander, chat, take gifts, make daily requests and build friendship hearts. A neighbour you rarely see may decide to move away; talk to them and ask them to stay.
+- **Museum**: Hoot the owl turns up once you're settled. Donate five fish, bugs or fossils and the museum is built overnight, with an aquarium (sea, river and pond tanks with swimming fish), bug cases and fossil stands. Rewards at 10, 20 and 40 donations; donated critters get a ✓ in the critter log.
+- **Home interiors**: go inside your tent or cabin. Place furniture indoors, put up wallpaper and flooring, sleep in the bed and check your home rating on the phone.
+- **Character creator and wardrobe**: pick an outfit, skin, hair and clothes colours when you arrive, change them at the mirror at home or on the phone, and buy new outfits from Maple's *Clothes & decor* tab (four new ones each day).
+- **Island planner** (Phone → Planner): lay dirt, stone, brick or sand paths, and move your home. Bridge kits and incline kits from Maple build new bridges over the river and new slopes up cliffs.
+- **Music** that changes through the day: gentle mornings, bright afternoons, warm evenings and quiet nights, with bells in winter and softer, muffled music indoors and in the rain.
 - **Phone**: island map, critter log and daily tasks.
 - **Real-time clock**, daily weather (sun, cloud, rain, snow in winter) and stars at night.
 - **Seasons** from the real date (choose Northern or Southern hemisphere): spring blossom, summer greens, autumn colours, snowy winters. Fish and bugs change by season, and seasonal materials (petals, maple leaves, summer shells, snowflakes) unlock seasonal recipes.
@@ -68,12 +74,14 @@ Try any date or time with URL parameters, e.g. `?date=2026-12-31&hour=21` for Ne
 
 Conversion: FBX → Three.js `FBXLoader` → `GLTFExporter` (keeping only the `swim` and `flop` clips), then `gltf-transform optimize --compress quantize`. `tools/preview.html?m=Clownfish,Shark` renders models for a quick check.
 
+Characters and trees come from **Quaternius' Ultimate Animated Character pack** and **Textured Stylized Trees** (CC0, see `assets/models/LICENSE-Quaternius-Characters-Trees.txt`): 30 outfits for the player (recoloured for skin, hair, top and trousers), the Pug and Cow villagers, and 8 tree shapes with seasonal leaf textures.
+
 Furniture, props, pond plants and resources come from **KayKit** packs by Kay Lousberg (CC0, from the free versions on GitHub): Furniture Bits, Halloween Bits, City Builder Bits, Restaurant Bits and Medieval Hexagon. They're in `assets/models/kk/`, with item icons rendered by `tools/thumb.html` into `assets/icons/`. Maple's stall stocks six catalogue items a day, plus seasonal and Halloween pieces.
 
 ## Classic look and reverting
 
 - **In the game:** Phone → Settings → Look lets you switch between *3D models* and *Classic shapes* (also on the title screen, or add `?look=classic` to the URL). Saves are untouched.
-- **In git:** the branch `classic-look` is the game exactly as it was before any model packs were added. To go back for good: `git checkout main && git reset --hard classic-look && git push --force` (or ask Claude to do it).
+- **In git:** the branch `classic-look` is the game exactly as it was before any model packs were added, and `backup-2026-12-15` is the game just before the museum, interiors, wardrobe, neighbours, planner and music update. To go back for good: `git checkout main && git reset --hard classic-look && git push --force` (or ask Claude to do it).
 
 ## Free asset packs for later
 

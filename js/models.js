@@ -27,9 +27,9 @@ export function makePalm(s, r) {
 export function makeRock(s, r) { const m = mesh(new G.DodecahedronGeometry(s, 0), M(r() < 0.5 ? '#9aa3a8' : '#aeb5b0')); m.rotation.set(r(), r() * 6, r()); m.scale.y = 0.75; return m; }
 
 function limb(rig, mat, x, y, len, rad) { const p = new G.Group(); p.position.set(x, y, 0); p.add(mesh(new G.CapsuleGeometry(rad, len, 3, 8), mat, 0, -len / 2 - rad * 0.5, 0)); rig.add(p); return p; }
-export function makeHuman() {
+export function makeHuman(c = {}) {
   const g = new G.Group(), rig = new G.Group(); g.add(rig);
-  const skin = M('#f5c9a0', 1), shirt = M('#f2c94c', 1), pants = M('#4a6fa5', 1), hair = M('#5b3a29', 1), dark = M('#2b2230', 1), pink = M('#f29a9a', 1);
+  const skin = M(c.skin || '#f5c9a0', 1), shirt = M(c.shirt || '#f2c94c', 1), pants = M(c.pants || '#4a6fa5', 1), hair = M(c.hair || '#5b3a29', 1), dark = M('#2b2230', 1), pink = M('#f29a9a', 1);
   rig.add(mesh(new G.CapsuleGeometry(0.2, 0.16, 4, 12), shirt, 0, 0.5, 0));
   const head = new G.Group(); head.position.y = 0.98; rig.add(head);
   head.add(mesh(new G.SphereGeometry(0.32, 20, 16), skin));
@@ -50,7 +50,17 @@ export function makeAnimal(sp, col, belly, accent = '#4f9a6a') {
   const head = new G.Group(); head.position.y = 1.0; rig.add(head);
   head.add(mesh(new G.SphereGeometry(0.3, 20, 16), br));
   for (const s of [-1, 1]) { const e = mesh(new G.SphereGeometry(0.04, 8, 6), dk, s * 0.12, 0.06, 0.26); e.scale.z = 0.5; head.add(e); }
-  if (sp === 'duck') {
+  if (sp === 'owl') {
+    for (const s of [-1, 1]) { head.add(mesh(new G.SphereGeometry(0.12, 12, 10), M('#fff8e7', 1), s * 0.12, 0.05, 0.22)); const e = mesh(new G.SphereGeometry(0.06, 10, 8), dk, s * 0.12, 0.05, 0.32); head.add(e); const tuft = mesh(new G.ConeGeometry(0.06, 0.2, 5), br, s * 0.18, 0.3, -0.02); tuft.rotation.z = -s * 0.4; head.add(tuft); const w = mesh(new G.SphereGeometry(0.2, 10, 8), br, s * 0.27, 0.52, -0.02); w.scale.set(0.35, 1, 0.8); rig.add(w); }
+    const bk = mesh(new G.ConeGeometry(0.06, 0.14, 6), M('#e8a53a', 1), 0, -0.06, 0.3); bk.rotation.x = Math.PI / 2 + 0.4; head.add(bk);
+    const gl = mesh(new G.TorusGeometry(0.1, 0.015, 6, 16), M('#55606b', 1), -0.12, 0.05, 0.33); head.add(gl);
+  } else if (sp === 'frog') {
+    for (const s of [-1, 1]) { head.add(mesh(new G.SphereGeometry(0.11, 10, 8), br, s * 0.15, 0.24, 0.08), mesh(new G.SphereGeometry(0.06, 8, 6), dk, s * 0.15, 0.27, 0.17)); }
+    const mouth = mesh(new G.TorusGeometry(0.14, 0.015, 6, 14, Math.PI), M('#2b2230', 1), 0, -0.06, 0.26); mouth.rotation.z = Math.PI; head.add(mouth);
+  } else if (sp === 'penguin') {
+    const bk = mesh(new G.ConeGeometry(0.06, 0.16, 6), M('#f2a531', 1), 0, -0.04, 0.3); bk.rotation.x = Math.PI / 2; head.add(bk);
+    const face = mesh(new G.SphereGeometry(0.22, 12, 10), cr, 0, -0.02, 0.12); face.scale.z = 0.6; head.add(face);
+  } else if (sp === 'duck') {
     const bk = mesh(new G.SphereGeometry(0.13, 12, 8), M('#f2a531', 1), 0, -0.05, 0.27); bk.scale.set(1.3, 0.45, 1.1); head.add(bk);
     const tf = mesh(new G.ConeGeometry(0.12, 0.3, 6), br, 0, 0.35, -0.38); tf.rotation.x = -2; rig.add(tf);
   } else {
@@ -58,9 +68,17 @@ export function makeAnimal(sp, col, belly, accent = '#4f9a6a') {
     head.add(mesh(new G.SphereGeometry(0.05, 8, 6), dk, 0, -0.02, sp === 'deer' ? 0.38 : 0.35));
     for (const s of [-1, 1]) {
       if (sp === 'deer') { const ear = mesh(new G.SphereGeometry(0.09, 8, 6), br, s * 0.27, 0.15, -0.02); ear.scale.set(1.6, 0.6, 0.5); ear.rotation.z = s * 0.4; head.add(ear); const an = mesh(new G.CylinderGeometry(0.025, 0.035, 0.28, 5), M('#e8d6b0', 1), s * 0.12, 0.36, -0.05); an.rotation.z = -s * 0.35; head.add(an); }
+      else if (sp === 'rabbit') { const ear = mesh(new G.CapsuleGeometry(0.055, 0.32, 4, 8), br, s * 0.1, 0.42, -0.03); ear.rotation.z = -s * 0.15; head.add(ear); head.add(mesh(new G.CapsuleGeometry(0.03, 0.22, 4, 6), cr, s * 0.1, 0.42, 0.01)); }
+      else if (sp === 'cat' || sp === 'fox') { const ear = mesh(new G.ConeGeometry(0.09, 0.2, 4), br, s * 0.18, 0.28, 0); ear.rotation.z = -s * 0.3; head.add(ear); }
+      else if (sp === 'pig' || sp === 'cow' || sp === 'dog') { const ear = mesh(new G.SphereGeometry(0.09, 8, 6), br, s * 0.26, 0.14, 0); ear.scale.set(0.6, 1.2, 0.4); ear.rotation.z = s * (sp === 'dog' ? -0.3 : 0.6); head.add(ear); if (sp === 'cow') { const h = mesh(new G.ConeGeometry(0.035, 0.14, 5), M('#efe6d2', 1), s * 0.17, 0.28, -0.02); h.rotation.z = -s * 0.5; head.add(h); } }
+      else if (sp === 'sheep') { head.add(mesh(new G.SphereGeometry(0.08, 8, 6), br, s * 0.27, 0.08, 0)); }
       else head.add(mesh(new G.SphereGeometry(sp === 'hedgehog' ? 0.07 : 0.08, 8, 6), br, s * 0.22, 0.2, -0.02));
     }
     if (sp === 'hedgehog') for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 1.6 - 0.8, y = 0.45 + (i % 3) * 0.22; const s2 = mesh(new G.ConeGeometry(0.06, 0.28, 5), M('#5e4634'), Math.sin(a) * 0.24, y, -0.12 - Math.cos(a) * 0.12); s2.rotation.x = -1.2; s2.rotation.z = -Math.sin(a) * 0.8; rig.add(s2); const s3 = mesh(new G.ConeGeometry(0.06, 0.26, 5), M('#5e4634'), Math.sin(a) * 0.2, 0.15 + (i % 3) * 0.08, -0.2); s3.rotation.x = -1.6; head.add(s3); }
+    if (sp === 'sheep') for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; head.add(mesh(new G.SphereGeometry(0.11, 8, 6), M('#fbf7ef', 1), Math.cos(a) * 0.2, 0.22 + Math.sin(i) * 0.04, Math.sin(a) * 0.12 - 0.05)); rig.add(mesh(new G.SphereGeometry(0.14, 8, 6), M('#fbf7ef', 1), Math.cos(a) * 0.22, 0.5 + (i % 3) * 0.1, Math.sin(a) * 0.18)); }
+    if (sp === 'pig') { const sn = mesh(new G.CylinderGeometry(0.08, 0.08, 0.06, 10), M('#f2a0b0', 1), 0, -0.06, 0.32); sn.rotation.x = Math.PI / 2; head.add(sn); }
+    if (sp === 'cat' || sp === 'fox') { const tl = mesh(new G.CapsuleGeometry(0.06, 0.45, 4, 8), br, 0, 0.35, -0.32); tl.rotation.x = 0.9; rig.add(tl); if (sp === 'fox') rig.add(mesh(new G.SphereGeometry(0.07, 8, 6), cr, 0, 0.55, -0.5)); }
+    if (sp === 'rabbit' || sp === 'bear' || sp === 'sheep' || sp === 'pig' || sp === 'cow') rig.add(mesh(new G.SphereGeometry(0.08, 8, 6), sp === 'rabbit' ? cr : br, 0, 0.35, -0.26));
     if (sp === 'otter') { const tl = mesh(new G.ConeGeometry(0.11, 0.7, 8), br, 0, 0.25, -0.38); tl.rotation.x = -Math.PI / 2 + 0.5; rig.add(tl); }
     if (sp === 'deer') { const tl = mesh(new G.SphereGeometry(0.09, 8, 6), cr, 0, 0.45, -0.25); rig.add(tl); }
   }
@@ -180,3 +198,36 @@ export function simpleFish(col) {
   for (const z of [-0.2, 0.2]) { g.add(mesh(new G.SphereGeometry(0.09, 8, 6), M('#ffffff', 1), -0.3, 0.08, z), mesh(new G.SphereGeometry(0.05, 8, 6), M('#2b2230', 1), -0.33, 0.08, z * 1.25)); }
   return g;
 }
+
+/* ---------- buildings and interior pieces ---------- */
+export function museumMesh() {
+  const g = new G.Group(), stone = M('#efe6d2'), trim = M('#c9b99a');
+  g.add(mesh(new G.BoxGeometry(6.4, 0.3, 5.4), trim, 0, 0.15, 0), mesh(new G.BoxGeometry(6, 2.6, 4.6), stone, 0, 1.6, -0.2));
+  const roof = mesh(new G.CylinderGeometry(0.01, 3.6, 1.4, 4, 1), M('#7a8aa0'), 0, 3.6, -0.2); roof.rotation.y = Math.PI / 4; roof.scale.set(1.25, 1, 0.95); g.add(roof);
+  g.add(mesh(new G.BoxGeometry(6.6, 0.25, 0.6), trim, 0, 2.95, 2.25));
+  for (const x of [-2.4, -0.9, 0.9, 2.4]) g.add(mesh(new G.CylinderGeometry(0.22, 0.25, 2.6, 10), M('#f8f2e4', 1), x, 1.6, 2.4));
+  for (let i = 0; i < 3; i++) g.add(mesh(new G.BoxGeometry(2.4 - i * 0.3, 0.12, 0.5), trim, 0, 0.06 + i * 0.12, 3.05 - i * 0.35));
+  g.add(mesh(new G.BoxGeometry(1.1, 1.7, 0.08), M('#5a3a2a'), 0, 1.15, 2.12), mesh(new G.BoxGeometry(2.2, 0.45, 0.06), M('#3a6a8a'), 0, 2.65, 2.14));
+  const owl = mesh(new G.SphereGeometry(0.18, 10, 8), M('#f2c230', 1), 0, 2.65, 2.2); owl.scale.z = 0.3; g.add(owl);
+  return g;
+}
+export function plotMesh() {
+  const g = new G.Group(), wd = M('#8a5a34');
+  for (const [x, z] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]]) g.add(mesh(new G.CylinderGeometry(0.06, 0.06, 0.6, 6), wd, x, 0.3, z));
+  for (const [x, z, r] of [[0, -1.1, 0], [0, 1.1, 0], [-1.1, 0, Math.PI / 2], [1.1, 0, Math.PI / 2]]) { const rope = mesh(new G.BoxGeometry(2.2, 0.04, 0.04), M('#e8d6b0'), x, 0.5, z); rope.rotation.y = r; g.add(rope); }
+  g.add(mesh(new G.BoxGeometry(0.08, 1.1, 0.08), wd, 0.8, 0.55, 1.4), mesh(new G.BoxGeometry(0.8, 0.5, 0.06), M('#fff8e7'), 0.8, 1.0, 1.44));
+  return g;
+}
+export function bedroll() { const g = new G.Group(); g.add(mesh(new G.BoxGeometry(0.9, 0.12, 1.8), M('#5aa0d8'), 0, 0.06, 0), mesh(new G.BoxGeometry(0.92, 0.14, 0.8), M('#e8eef2'), 0, 0.08, 0.5), mesh(new G.BoxGeometry(0.6, 0.12, 0.35), M('#ffffff', 1), 0, 0.18, -0.65)); return g; }
+export function mirror() { const g = new G.Group(); g.add(mesh(new G.BoxGeometry(0.9, 1.5, 0.08), M('#b07a4a'), 0, 1.3, 0), mesh(new G.BoxGeometry(0.72, 1.3, 0.02), B('#cfe6f2', 1), 0, 1.3, 0.05)); const sh = mesh(new G.BoxGeometry(0.1, 1.0, 0.01), B('#ffffff', 0.6), -0.18, 1.4, 0.065); sh.rotation.z = 0.3; g.add(sh); return g; }
+export function fossilMesh(id, col) {
+  const g = new G.Group(), m = M(col, 1);
+  if (id === 'ammonite') { const t = mesh(new G.TorusGeometry(0.25, 0.1, 8, 20), m, 0, 0.35, 0); g.add(t, mesh(new G.TorusGeometry(0.12, 0.06, 8, 16), m, 0, 0.35, 0.02)); }
+  else if (id === 'amber') g.add(mesh(new G.OctahedronGeometry(0.28, 0), bend2('#e8a53a'), 0, 0.35, 0));
+  else if (id === 'tooth') { const c = mesh(new G.ConeGeometry(0.16, 0.5, 5), m, 0, 0.35, 0); g.add(c); }
+  else if (id === 'egg') { const e = mesh(new G.SphereGeometry(0.22, 12, 10), m, 0, 0.35, 0); e.scale.y = 1.3; g.add(e); }
+  else if (id === 'fern') { const l = mesh(new G.BoxGeometry(0.5, 0.06, 0.32), m, 0, 0.3, 0); l.rotation.x = -0.9; g.add(l); for (let i = 0; i < 4; i++) { const f = mesh(new G.BoxGeometry(0.12, 0.07, 0.04), M('#7a7a5a', 1), -0.18 + i * 0.12, 0.33, 0.04); f.rotation.x = -0.9; g.add(f); } }
+  else { for (let i = 0; i < 5; i++) { const s = mesh(new G.CapsuleGeometry(0.1 - i * 0.012, 0.18, 3, 8), m, 0, 0.3, -0.24 + i * 0.12); s.rotation.x = Math.PI / 2; g.add(s); } }
+  return g;
+}
+const bend2 = c => B(c, 0.85);

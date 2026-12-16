@@ -4,6 +4,8 @@ A cosy 3D island life-sim for the browser, built with **Three.js only**: no buil
 
 Pick a randomly generated island, arrive by boat, and settle in with Maple the otter. A hidden tutorial teaches each mechanic through small story favours, then the island opens up: fishing, bug catching, digging, crafting, decorating and making friends with your neighbours.
 
+**Play**: https://mrbeav.github.io/island-game/
+
 ## Run it locally
 
 ES modules need a web server (opening `index.html` straight from disk won't load them):
